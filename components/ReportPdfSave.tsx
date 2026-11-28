@@ -5,14 +5,50 @@ import {
   captureReportPdfBlob,
   shareOrOpenPdf,
 } from "@/lib/client-capture-report-pdf";
+import { fetchServerReportPdf } from "@/lib/client-download-report";
 import { isIosDevice } from "@/lib/report-print-device";
 
+function getSubmissionIdFromLocation() {
+  if (typeof window === "undefined") return undefined;
+  return new URLSearchParams(window.location.search).get("submission_id")?.trim();
+}
+
 export default function ReportPdfSave() {
-  const [phase, setPhase] = useState<"idle" | "saving" | "error">("idle");
+  const [phase, setPhase] = useState<"idle" | "saving" | "error" | "server">(
+    "idle",
+  );
   const [ios, setIos] = useState(false);
+  const [needsFallback, setNeedsFallback] = useState(false);
 
   useEffect(() => {
     setIos(isIosDevice());
+
+    const submissionId = getSubmissionIdFromLocation();
+    if (!submissionId || isIosDevice()) {
+      setNeedsFallback(true);
+      return;
+    }
+
+    let cancelled = false;
+
+    (async () => {
+      setPhase("server");
+      const ok = await fetchServerReportPdf(
+        submissionId,
+        "your-blueprint.pdf",
+      );
+      if (cancelled) return;
+      if (ok) {
+        setPhase("idle");
+        return;
+      }
+      setNeedsFallback(true);
+      setPhase("idle");
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   async function handleSave() {
@@ -32,6 +68,21 @@ export default function ReportPdfSave() {
     }
   }
 
+  if (phase === "server") {
+    return (
+      <div className="report-pdf-save">
+        <button type="button" disabled>
+          Preparing PDF…
+        </button>
+        <p>Generating a sharp copy from the server.</p>
+      </div>
+    );
+  }
+
+  if (!needsFallback) {
+    return null;
+  }
+
   return (
     <div className="report-pdf-save">
       <button type="button" onClick={handleSave} disabled={phase === "saving"}>
@@ -44,7 +95,7 @@ export default function ReportPdfSave() {
       <p>
         {ios
           ? "Tap Save PDF, then Save to Files."
-          : "Click Save PDF to download the report."}
+          : "Server PDF unavailable — click Save PDF for a backup copy."}
       </p>
     </div>
   );

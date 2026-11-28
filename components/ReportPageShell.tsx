@@ -5,6 +5,7 @@ import ReportPageFooter from "@/components/ReportPageFooter";
 import ReportPageHeader from "@/components/ReportPageHeader";
 import ReportReviewSection from "@/components/ReportReviewSection";
 import ReportScaleFrame from "@/components/ReportScaleFrame";
+import { blueprintPath } from "@/lib/craft-report";
 
 function getPromptHref(userName: string, submissionId?: string) {
   const params = new URLSearchParams();
@@ -23,9 +24,7 @@ function getPromptHref(userName: string, submissionId?: string) {
 }
 
 function getReportHref(submissionId?: string) {
-  return submissionId
-    ? `/report/${encodeURIComponent(submissionId)}`
-    : "/gouti/report-preview";
+  return submissionId ? blueprintPath(submissionId) : "/gouti/report-preview";
 }
 
 function ReportPeekCaption() {
@@ -87,8 +86,10 @@ type ReportPageShellProps = {
   reportStartInset?: string;
   /** Centered lock overlay on the report preview (lock stays unblurred). */
   reportLocked?: boolean;
-  /** When set, UNLOCK starts Stripe/Lemon for this pending submission. */
+  /** When set, UNLOCK starts Lemon checkout for this pending submission. */
   checkoutSubmissionId?: string;
+  /** Form2 craft trials — unlock marks paid + generates (no checkout). */
+  skipPayment?: boolean;
   /** When false, footer is not rendered. */
   showFooter?: boolean;
   /** Extra classes on the outer shell (e.g. solid bg instead of grid). */
@@ -107,6 +108,10 @@ type ReportPageShellProps = {
   actionsBelowReport?: boolean;
   /** Soft milky footer (matches policies / soft pages). */
   footerSurface?: "grid" | "soft";
+  /** Design canvas height before scale (taller for multi-page sandbox previews). */
+  reportDesignHeight?: number;
+  /** Design canvas width before scale. */
+  reportDesignWidth?: number;
 };
 
 export default function ReportPageShell({
@@ -133,6 +138,7 @@ export default function ReportPageShell({
   reportStartInset,
   reportLocked = false,
   checkoutSubmissionId,
+  skipPayment = false,
   showFooter = true,
   shellClassName = "",
   shortThanks = false,
@@ -142,6 +148,8 @@ export default function ReportPageShell({
   showPeekCaption = false,
   actionsBelowReport = false,
   footerSurface = "grid",
+  reportDesignHeight,
+  reportDesignWidth,
 }: ReportPageShellProps) {
   const promptHref = getPromptHref(userName, submissionId);
   const reportHref = reportHrefProp ?? getReportHref(submissionId);
@@ -166,7 +174,10 @@ export default function ReportPageShell({
           startInset={reportStartInset}
           locked={reportLocked}
           checkoutSubmissionId={checkoutSubmissionId}
+          skipPayment={skipPayment}
           contentBlur={reportLocked ? contentBlur : undefined}
+          designHeight={reportDesignHeight}
+          designWidth={reportDesignWidth}
         >
           {children}
         </ReportScaleFrame>

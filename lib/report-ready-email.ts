@@ -13,7 +13,7 @@ export async function sendReportReadyEmail({
   publicId: string;
 }) {
   const siteUrl = getAppBaseUrl().replace(/\/$/, "");
-  const reportUrl = `${siteUrl}/report/${encodeURIComponent(publicId)}`;
+  const reportUrl = `${siteUrl}/blueprint/${encodeURIComponent(publicId)}`;
   const content = email4Content(name, reportUrl, emailLogoUrl(siteUrl), siteUrl);
 
   const resend = getResend();

@@ -36,6 +36,11 @@ type PricingProps = {
   showIntro?: boolean;
   /** Brutal tan “PRICING” badge above the title. */
   showPricingBadge?: boolean;
+  /**
+   * Soft-only organic highlighter badge above the headline
+   * (same style as landing2 flow badges). e.g. "Pricing"
+   */
+  sectionBadge?: string;
   /** Section headline above the pricing card. */
   heading?: string;
   /** Optional line under the headline. */
@@ -47,7 +52,114 @@ type PricingProps = {
   ctaHref?: string;
   /** Soft = Stanley-style rounded UI (gouti). Brutal = live homepage. */
   variant?: "brutal" | "soft";
+  /** Soft-only: tier ladder between subheadline and the pricing card. */
+  showPriceLadder?: boolean;
+  /** Line under the CTA button. */
+  ctaNote?: string;
 };
+
+type LadderTier = {
+  label: string;
+  price: string;
+  status: "done" | "active" | "next";
+  statusText: string;
+  progress: number;
+};
+
+function PriceLadder({
+  salePrice,
+  originalPrice,
+  spotsClaimed,
+}: {
+  salePrice: string;
+  originalPrice: string;
+  /** Live claimed spots (Special offer tier) — +1 per paid sale after baseline. */
+  spotsClaimed: number;
+}) {
+  const claimed = Math.max(
+    0,
+    Math.min(TOTAL_BLUEPRINT_SPOTS, Math.round(spotsClaimed)),
+  );
+
+  const tiers: LadderTier[] = [
+    {
+      label: "Early bird",
+      price: "$5",
+      status: "done",
+      statusText: "100/100",
+      progress: 100,
+    },
+    {
+      label: "Special offer",
+      price: salePrice,
+      status: "active",
+      statusText: `${claimed}/${TOTAL_BLUEPRINT_SPOTS}`,
+      progress: claimed,
+    },
+    {
+      label: "Then",
+      price: originalPrice,
+      status: "next",
+      statusText: "after that",
+      progress: 0,
+    },
+  ];
+
+  return (
+    <div className="l2-price-ladder" aria-label="Price stages">
+      {tiers.map((tier) => (
+        <div
+          key={tier.label}
+          className={`l2-price-ladder__row l2-price-ladder__row--${tier.status}`}
+        >
+          <span className="l2-price-ladder__icon" aria-hidden>
+            {tier.status === "done" ? (
+              <span className="l2-price-ladder__check">
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none">
+                  <path
+                    d="M3.5 8.2 6.4 11l6.1-6.5"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+            ) : tier.status === "active" ? (
+              <span className="l2-price-ladder__dot" />
+            ) : (
+              <span className="l2-price-ladder__ring" />
+            )}
+          </span>
+
+          <p className="l2-price-ladder__label">
+            {tier.label}
+            <span className="l2-price-ladder__sep" aria-hidden>
+              ·
+            </span>
+            <span className="l2-price-ladder__price">{tier.price}</span>
+          </p>
+
+          <div
+            className="l2-price-ladder__bar"
+            role="progressbar"
+            aria-valuenow={tier.progress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`${tier.label} progress`}
+          >
+            <span
+              className="l2-price-ladder__fill"
+              style={{ width: `${tier.progress}%` }}
+            />
+          </div>
+
+          <p className="l2-price-ladder__status">{tier.statusText}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default function Pricing({
   originalPrice = "$18",
@@ -61,6 +173,7 @@ export default function Pricing({
   totalSpots = TOTAL_BLUEPRINT_SPOTS,
   showIntro = true,
   showPricingBadge = true,
+  sectionBadge,
   heading = "Your first step. Right here.",
   subheading,
   features = defaultFeatures,
@@ -69,6 +182,8 @@ export default function Pricing({
   showMoneyBack = true,
   ctaHref = "/form",
   variant = "brutal",
+  showPriceLadder = false,
+  ctaNote,
 }: PricingProps) {
   const soft = variant === "soft";
   const hasSpots =
@@ -95,6 +210,24 @@ export default function Pricing({
           <Reveal className="flex w-full flex-col items-center">
             {soft ? (
               <>
+                {sectionBadge ? (
+                  <span className="pricing-soft__badge">
+                    <svg
+                      className="pricing-soft__badge-mark"
+                      viewBox="0 0 520 92"
+                      preserveAspectRatio="none"
+                      aria-hidden
+                    >
+                      <path
+                        d="M12 48c28-22 74-34 128-36 62-2 118 8 178 6 48-2 92-10 138-4 22 3 40 12 48 22 6 8 2 20-12 26-36 14-92 12-148 14-70 2-138-4-206 2-42 4-88 8-112-6-14-8-12-18-2-24 8-5 18-4 28 0Z"
+                        fill="rgb(255, 201, 64)"
+                      />
+                    </svg>
+                    <span className="pricing-soft__badge-text">
+                      {sectionBadge}
+                    </span>
+                  </span>
+                ) : null}
                 <h2
                   className={`max-w-xl text-[clamp(1.85rem,4.5vw,3.1rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#121212] ${
                     subheading ? "mb-4" : "mb-10 sm:mb-12"
@@ -103,7 +236,13 @@ export default function Pricing({
                   {heading}
                 </h2>
                 {subheading ? (
-                  <p className="mb-10 max-w-xl text-[15px] leading-relaxed text-[#6B6B6B] sm:mb-12 sm:text-[17px]">
+                  <p
+                    className={`max-w-xl text-[15px] leading-relaxed text-[#6B6B6B] sm:text-[17px] ${
+                      showPriceLadder
+                        ? "mb-7 sm:mb-8"
+                        : "mb-10 sm:mb-12"
+                    }`}
+                  >
                     {subheading}
                   </p>
                 ) : null}
@@ -139,12 +278,22 @@ export default function Pricing({
           </Reveal>
         ) : null}
 
+        {soft && showPriceLadder && remaining != null ? (
+          <Reveal className="l2-price-ladder-wrap" delayMs={40}>
+            <PriceLadder
+              salePrice={salePrice}
+              originalPrice={originalPrice}
+              spotsClaimed={remaining}
+            />
+          </Reveal>
+        ) : null}
+
         <Reveal className="relative w-full max-w-lg sm:max-w-xl lg:max-w-2xl" delayMs={80}>
           {offerBadge ? (
             <span
               className={
                 soft
-                  ? "absolute -top-3 right-5 z-10 inline-block rounded-full bg-[#FFF1C2] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-black"
+                  ? "absolute -top-3 right-5 z-10 inline-block rounded-full bg-[#FFC940] px-3.5 py-1.5 text-[11px] font-semibold tracking-[-0.01em] text-black shadow-[0_2px_10px_rgba(0,0,0,0.08)] sm:right-6 sm:px-4 sm:text-[12px]"
                   : "absolute -top-3 right-4 z-10 inline-block border border-black bg-[#FFC940] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-black shadow-[3px_3px_0_0_#000] sm:right-5 sm:text-[11px]"
               }
               style={{
@@ -168,23 +317,23 @@ export default function Pricing({
 
             <div className="mt-4 flex flex-wrap items-end gap-x-2.5 gap-y-1 sm:mt-5">
               <span
-                className={
+                className="pricing-price text-[3rem] font-black leading-none text-black sm:text-[3.5rem] lg:text-[3.75rem]"
+                style={
                   soft
-                    ? "pricing-price text-[3rem] font-semibold leading-none tracking-tight text-black sm:text-[3.5rem]"
-                    : "pricing-price text-[3rem] leading-none text-black sm:text-[3.5rem] lg:text-[3.75rem]"
+                    ? undefined
+                    : { fontFamily: "var(--font-hero)" }
                 }
-                style={soft ? undefined : { fontFamily: "var(--font-hero)" }}
               >
                 {salePrice}
               </span>
               {originalPrice ? (
                 <span
-                  className={
+                  className="pricing-price mb-0.5 text-[2rem] font-black leading-none text-[#999] line-through decoration-2 sm:mb-1 sm:text-[2.25rem] lg:text-[2.4rem]"
+                  style={
                     soft
-                      ? "pricing-price mb-0.5 text-[2rem] font-semibold leading-none text-[#CCC] line-through decoration-2 sm:mb-1 sm:text-[2.25rem]"
-                      : "pricing-price mb-0.5 text-[2rem] leading-none text-[#999] line-through decoration-2 sm:mb-1 sm:text-[2.25rem] lg:text-[2.4rem]"
+                      ? undefined
+                      : { fontFamily: "var(--font-hero)" }
                   }
-                  style={soft ? undefined : { fontFamily: "var(--font-hero)" }}
                 >
                   {originalPrice}
                 </span>
@@ -195,7 +344,7 @@ export default function Pricing({
               {purchasePill}
             </p>
 
-            {remaining != null ? (
+            {remaining != null && !(soft && showPriceLadder) ? (
               <div className="mt-6 sm:mt-7">
                 <div className="mb-2.5 flex items-center justify-between gap-3">
                   <span
@@ -256,12 +405,18 @@ export default function Pricing({
               {features.map((feature) => (
                 <li key={feature} className="flex items-start gap-2.5">
                   {soft ? (
-                    <span
-                      className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FFF1C2] text-[11px] font-bold text-black"
+                    <svg
+                      viewBox="0 0 16 16"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#121212] sm:mt-1"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
                       aria-hidden="true"
                     >
-                      ✓
-                    </span>
+                      <path d="M3.2 8.2 6.4 11.2 12.8 4.5" />
+                    </svg>
                   ) : (
                     <CheckIcon />
                   )}
@@ -338,7 +493,8 @@ export default function Pricing({
                 className="pricing-cta-note mt-3 text-center text-[14px] text-[#5A5A5A] sm:text-[15px]"
                 style={{ fontFamily: "var(--font-dm-sans), system-ui, sans-serif" }}
               >
-                This won&apos;t stay {salePrice} forever, build yours..
+                {ctaNote ??
+                  `This won't stay ${salePrice} forever, build yours..`}
               </p>
             </div>
           </div>

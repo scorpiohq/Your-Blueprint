@@ -26,6 +26,7 @@ export default function ReportScaleFrame({
   /** Lock overlay (reveals after identity section via event). */
   locked = false,
   checkoutSubmissionId,
+  skipPayment = false,
   /** Design canvas width before scale (defaults to locked report article). */
   designWidth = REPORT_ARTICLE_WIDTH,
   /** Design canvas height before scale (defaults to locked report article). */
@@ -38,6 +39,7 @@ export default function ReportScaleFrame({
   contentBlur?: string;
   locked?: boolean;
   checkoutSubmissionId?: string;
+  skipPayment?: boolean;
   designWidth?: number;
   designHeight?: number;
 }) {
@@ -94,7 +96,10 @@ export default function ReportScaleFrame({
       </div>
 
       {locked ? (
-        <ReportLockOverlay checkoutSubmissionId={checkoutSubmissionId} />
+        <ReportLockOverlay
+          checkoutSubmissionId={checkoutSubmissionId}
+          skipPayment={skipPayment}
+        />
       ) : null}
     </div>
   );

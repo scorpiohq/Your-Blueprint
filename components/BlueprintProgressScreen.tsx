@@ -6,6 +6,7 @@ import ReportPreviewStack from "@/components/ReportPreviewStack";
 import BlueprintLoadingBridge from "@/components/gouti/BlueprintLoadingBridge";
 import JourneyEnter from "@/components/gouti/JourneyEnter";
 import { journeyFadeTo } from "@/components/gouti/journeyFade";
+import { reportPathForSubmission } from "@/lib/craft-report";
 
 const STATUS_MESSAGES = [
   "Finalizing your Creator Identity…",
@@ -14,7 +15,7 @@ const STATUS_MESSAGES = [
   "Almost ready… Just finishing up.",
 ] as const;
 
-const MIN_WAIT_MS = 18_000;
+const MIN_WAIT_MS = 10_000;
 /** Preview / gouti test path — shorter so the flow can be reviewed quickly. */
 const PREVIEW_WAIT_MS = 7_000;
 /** Cards-only beat (img3) before the loading bridge. */
@@ -70,7 +71,7 @@ export default function BlueprintProgressScreen({
   const [reportStatus, setReportStatus] = useState<ReportStatus>("generating");
   const [pollError, setPollError] = useState<string | null>(null);
   const waitMs = preview ? PREVIEW_WAIT_MS : MIN_WAIT_MS;
-  const [secondsLeft, setSecondsLeft] = useState(preview ? 7 : 18);
+  const [secondsLeft, setSecondsLeft] = useState(preview ? 7 : 10);
   const [minWaitDone, setMinWaitDone] = useState(false);
   const [phase, setPhase] = useState<Phase>("waiting");
 
@@ -85,8 +86,8 @@ export default function BlueprintProgressScreen({
   const showCountdown = runWait && !isReady && !isFailed && !minWaitDone;
   const current = STATUS_MESSAGES[statusIndex];
   const reportHref = submissionId
-    ? `/report/${encodeURIComponent(submissionId)}`
-    : "/gouti/report-preview";
+    ? reportPathForSubmission(submissionId)
+    : "/gouti/report-pages-3";
 
   useEffect(() => {
     if (!runWait) {
@@ -137,11 +138,22 @@ export default function BlueprintProgressScreen({
 
         const payload = (await response.json()) as {
           reportStatus: ReportStatus;
+          ready?: boolean;
         };
 
         if (cancelled) return;
 
-        setReportStatus(payload.reportStatus);
+        if (payload.ready) {
+          setReportStatus("ready");
+        } else {
+          setReportStatus(
+            payload.reportStatus === "failed"
+              ? "failed"
+              : payload.reportStatus === "ready"
+                ? "generating"
+                : payload.reportStatus,
+          );
+        }
         setPollError(null);
       } catch (error) {
         if (!cancelled) {
@@ -207,7 +219,24 @@ export default function BlueprintProgressScreen({
     }, cardsHold);
 
     const toReport = window.setTimeout(() => {
-      journeyFadeTo(reportHref, router, { durationMs: 480 });
+      void (async () => {
+        if (submissionId) {
+          for (let attempt = 0; attempt < 4; attempt++) {
+            const res = await fetch("/api/blueprint-access/grant", {
+              method: "POST",
+              credentials: "include",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ submissionId }),
+            });
+            if (res.ok) break;
+            await new Promise((r) => window.setTimeout(r, 400));
+          }
+        }
+        journeyFadeTo(reportHref, router, {
+          durationMs: 480,
+          hardNavigate: true,
+        });
+      })();
     }, cardsHold + loadingHold);
 
     return () => {

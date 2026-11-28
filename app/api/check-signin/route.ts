@@ -1,4 +1,9 @@
 import { NextResponse } from "next/server";
+import {
+  BLUEPRINT_ACCESS_COOKIE,
+  blueprintAccessCookieOptions,
+  createBlueprintAccessToken,
+} from "@/lib/blueprint-session";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 function normalizeName(value: string) {
@@ -50,5 +55,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ found: false }, { status: 404 });
   }
 
-  return NextResponse.json({ found: true, id: data[0].public_id });
+  const publicId = data[0].public_id as string;
+  const response = NextResponse.json({ found: true, id: publicId });
+  const token = createBlueprintAccessToken(publicId);
+  if (token) {
+    response.cookies.set(
+      BLUEPRINT_ACCESS_COOKIE,
+      token,
+      blueprintAccessCookieOptions(),
+    );
+  }
+  return response;
 }

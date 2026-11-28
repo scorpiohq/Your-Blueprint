@@ -2,8 +2,8 @@
 title: "Your Blueprint, Your journey, here's how:"
 description: "Your Blueprint to Start your Social Media journey."
 date: "2026-06-14"
-image: "/blog/you-dont-need-a-niche.jpg"
-imageAlt: "An open notebook with one sentence written on a mostly blank page."
+image: "/Blogs/Blog-3.png"
+imageAlt: "Your Blueprint journey cover"
 ---
 
 Most people who want to start on social media don't have a content problem.

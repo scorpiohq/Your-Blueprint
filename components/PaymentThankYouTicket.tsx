@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { blueprintPath } from "@/lib/craft-report";
 
 function formatWhen(iso?: string) {
   const date = iso ? new Date(iso) : new Date();
@@ -75,7 +76,7 @@ export default function PaymentThankYouTicket({
 
   const nextHref = publicId
     ? isGameplan
-      ? `/report/${encodeURIComponent(publicId)}`
+      ? blueprintPath(publicId)
       : `/progress?submission_id=${encodeURIComponent(publicId)}`
     : isGameplan
       ? "/signin"

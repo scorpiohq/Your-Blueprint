@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Reveal } from "@/components/gouti/Reveal";
 
 const faqs = [
@@ -68,8 +68,10 @@ type FAQItem = {
 type FAQProps = {
   items?: FAQItem[];
   excludeQuestions?: string[];
-  heading?: string;
+  heading?: ReactNode;
   showDescription?: boolean;
+  /** Soft yellow highlighter badge above the title (landing2). */
+  sectionBadge?: string;
   /** Soft = Stanley-style rounded UI (gouti). Brutal = live homepage. */
   variant?: "brutal" | "soft";
 };
@@ -79,6 +81,7 @@ export default function FAQ({
   excludeQuestions = [],
   heading,
   showDescription = true,
+  sectionBadge,
   variant = "brutal",
 }: FAQProps) {
   const [openIndex, setOpenIndex] = useState(0);
@@ -98,6 +101,22 @@ export default function FAQ({
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         <Reveal className="flex w-full flex-col items-center">
+          {soft && sectionBadge ? (
+            <span className="pricing-soft__badge">
+              <svg
+                className="pricing-soft__badge-mark"
+                viewBox="0 0 520 92"
+                preserveAspectRatio="none"
+                aria-hidden
+              >
+                <path
+                  d="M12 48c28-22 74-34 128-36 62-2 118 8 178 6 48-2 92-10 138-4 22 3 40 12 48 22 6 8 2 20-12 26-36 14-92 12-148 14-70 2-138-4-206 2-42 4-88 8-112-6-14-8-12-18-2-24 8-5 18-4 28 0Z"
+                  fill="rgb(255, 201, 64)"
+                />
+              </svg>
+              <span className="pricing-soft__badge-text">{sectionBadge}</span>
+            </span>
+          ) : null}
           <h2
             className={
               soft
@@ -115,12 +134,12 @@ export default function FAQ({
 
           {showDescription ? (
             <p className="faq-sub mb-10 max-w-xl text-base leading-relaxed text-[#6B6B6B] sm:mb-12 sm:text-lg">
-              Still have questions? Email{" "}
+              Still have questions?{" "}
               <a
-                href="mailto:hello@yourblueprint.in"
+                href="mailto:hello@your-blueprint.com"
                 className="font-medium text-black underline underline-offset-2 transition-colors hover:text-[#555]"
               >
-                hello@yourblueprint.in
+                Email here
               </a>
             </p>
           ) : null}

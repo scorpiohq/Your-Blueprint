@@ -220,6 +220,7 @@ export async function generateReportForSubmission(
 
     stage2 = enforceStage2Limits(stage2);
 
+    // Page 2 / Stage 3 removed — craft + live use one page (Stage 1+2 only).
     const reportJson: StoredReportJson = {
       stage1,
       stage2,

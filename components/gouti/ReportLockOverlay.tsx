@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { setGenerationStatus } from "@/components/gouti/BlueprintSearchIntro";
@@ -22,13 +22,14 @@ export const REPORT_BUILD_COMPLETE = "report-build-complete";
 export default function ReportLockOverlay({
   unlockHref = "/gouti/checkout-preview",
   checkoutSubmissionId,
+  skipPayment = false,
 }: {
   unlockHref?: string;
   checkoutSubmissionId?: string;
+  /** Form2 craft trials — no Lemon; mark paid + generate. */
+  skipPayment?: boolean;
 } = {}) {
   const router = useRouter();
-  const pathname = usePathname();
-  const isAdminStudio = pathname.startsWith("/admin");
   const instantReady = useUnlockReady();
   const iconRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -141,7 +142,7 @@ export default function ReportLockOverlay({
     >
       {/* ~after identity description / before “Why This Direction…” */}
       <div
-        className="absolute left-1/2 top-[38%] flex w-max -translate-x-[calc(50%+10px)] flex-col items-center gap-3 sm:gap-3.5"
+        className="landing-soft absolute left-1/2 top-[38%] flex w-max max-w-[min(92vw,20rem)] -translate-x-[calc(50%+10px)] flex-col items-center gap-3 sm:gap-3.5"
         data-report-ready-anchor
       >
         <div
@@ -163,7 +164,6 @@ export default function ReportLockOverlay({
           ref={buttonRef}
           type="button"
           onClick={async () => {
-            if (isAdminStudio) return;
             if (!checkoutSubmissionId) {
               journeyFadeTo(unlockHref, router, { durationMs: 520 });
               return;
@@ -177,6 +177,7 @@ export default function ReportLockOverlay({
                 body: JSON.stringify({
                   submissionId: checkoutSubmissionId,
                   journey: "gouti",
+                  ...(skipPayment ? { skipPayment: true } : {}),
                 }),
               });
               const result = await res.json();
@@ -199,15 +200,14 @@ export default function ReportLockOverlay({
               );
             }
           }}
-          className={`btn-brutal btn-brutal-primary pointer-events-auto inline-flex min-h-[40px] min-w-[180px] items-center justify-center px-5 py-2 text-xs font-bold uppercase tracking-wide text-black sm:min-h-[44px] sm:min-w-[200px] sm:px-6 sm:text-sm${instantReady ? "" : " opacity-0"}`}
+          className={`l2-soft-cta l2-soft-cta--brand l2-report-unlock-cta pointer-events-auto${instantReady ? "" : " opacity-0"}`}
           style={{
             visibility: instantReady ? "visible" : "hidden",
-            fontFamily: "var(--font-bricolage), \"Bricolage Grotesque\", sans-serif",
           }}
           tabIndex={-1}
           aria-hidden="true"
         >
-          UNLOCK MY BLUEPRINT
+          Unlock my Blueprint
         </button>
       </div>
     </div>

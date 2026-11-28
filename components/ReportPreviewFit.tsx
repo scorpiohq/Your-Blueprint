@@ -2,8 +2,13 @@
 
 import { useEffect } from "react";
 
-const REPORT_WIDTH = 2214;
-const REPORT_HEIGHT = 3365;
+import {
+  BLUEPRINT_EXPORT_HEIGHT,
+  BLUEPRINT_EXPORT_WIDTH,
+} from "@/lib/blueprint-export-dimensions";
+
+const REPORT_WIDTH = BLUEPRINT_EXPORT_WIDTH;
+const REPORT_HEIGHT = BLUEPRINT_EXPORT_HEIGHT;
 
 export default function ReportPreviewFit() {
   useEffect(() => {

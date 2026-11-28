@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { Reveal } from "@/components/gouti/Reveal";
 
@@ -27,7 +28,19 @@ const bullets = [
 /**
  * “Why now” — centered copy + CTA (visual assets removed).
  */
-export default function WhyNow({ ctaHref }: { ctaHref: string }) {
+export default function WhyNow({
+  ctaHref,
+  variant = "brutal",
+  cta,
+}: {
+  ctaHref: string;
+  /** Soft = no brutal badge / button chrome. */
+  variant?: "brutal" | "soft";
+  /** Optional custom CTA (e.g. Drawably). Defaults to brutal Link. */
+  cta?: ReactNode;
+}) {
+  const soft = variant === "soft";
+
   return (
     <section
       id="why-now"
@@ -36,9 +49,15 @@ export default function WhyNow({ ctaHref }: { ctaHref: string }) {
     >
       <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
         <Reveal className="flex w-full flex-col items-center">
-          <span className="mb-4 inline-block border border-black bg-[#E5C4A1] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-black shadow-[3px_3px_0_0_#000] sm:mb-5 sm:text-xs">
-            WHAT YOU GET
-          </span>
+          {soft ? (
+            <p className="mb-4 text-[12px] font-semibold tracking-[0.16em] text-[#FFA126] sm:mb-5 sm:text-[13px]">
+              — WHAT YOU GET
+            </p>
+          ) : (
+            <span className="mb-4 inline-block border border-black bg-[#E5C4A1] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-black shadow-[3px_3px_0_0_#000] sm:mb-5 sm:text-xs">
+              WHAT YOU GET
+            </span>
+          )}
 
           <h2 className="why-now__title mt-0 m-0 max-w-[44rem] font-bold tracking-[-0.02em] text-[#252720]">
             <span className="why-now__line text-[#9A9A9A]">
@@ -66,12 +85,14 @@ export default function WhyNow({ ctaHref }: { ctaHref: string }) {
             ))}
           </ul>
 
-          <Link
-            href={ctaHref}
-            className="btn-brutal btn-brutal-primary mt-8 inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:mt-9 sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
-          >
-            Let&apos;s Build Your Blueprint →
-          </Link>
+          {cta ?? (
+            <Link
+              href={ctaHref}
+              className="btn-brutal btn-brutal-primary mt-8 inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:mt-9 sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
+            >
+              Let&apos;s Build Your Blueprint →
+            </Link>
+          )}
 
           <p
             className="mt-4 text-[14px] text-[#5A5A5A] sm:mt-5 sm:text-[15px]"

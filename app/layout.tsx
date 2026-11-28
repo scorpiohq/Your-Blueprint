@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Bebas_Neue, Geist, Geist_Mono, Roboto } from "next/font/google";
+import { Bebas_Neue, Geist, Geist_Mono, Inter, Roboto } from "next/font/google";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import UmamiAnalytics from "@/components/UmamiAnalytics";
 import HashScroll from "@/components/HashScroll";
@@ -24,6 +24,20 @@ const bebasNeue = Bebas_Neue({
   subsets: ["latin"],
 });
 
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+  weight: ["400", "500", "600", "700", "800", "900"],
+});
+
+const interBlack = Inter({
+  variable: "--font-inter-black",
+  subsets: ["latin"],
+  display: "swap",
+  weight: "900",
+});
+
 const roboto = Roboto({
   variable: "--font-roboto",
   subsets: ["latin"],
@@ -33,27 +47,21 @@ const roboto = Roboto({
 const dmSans = localFont({
   src: "../public/Fonts/DM_Sans/DMSans-Variable.ttf",
   variable: "--font-dm-sans",
-  weight: "400 700",
+  weight: "100 1000",
   display: "swap",
 });
 
-const fuzzyBubbles = localFont({
-  src: "../public/Fonts/FuzzyBubbles-Regular.ttf",
-  variable: "--font-fuzzy",
-  weight: "400",
-  display: "swap",
-});
-
-const appleGaramond = localFont({
+/** SIL OFL — commercial serif (replaces Apple Garamond sitewide). */
+const garamond = localFont({
   src: [
     {
-      path: "../public/Fonts/AppleGaramond.ttf",
-      weight: "400",
+      path: "../public/Fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf",
+      weight: "100 1000",
       style: "normal",
     },
     {
-      path: "../public/Fonts/AppleGaramond-Italic.ttf",
-      weight: "400",
+      path: "../public/Fonts/EB_Garamond/EBGaramond-Italic-VariableFont_wght.ttf",
+      weight: "100 1000",
       style: "italic",
     },
   ],
@@ -71,6 +79,13 @@ const azoSansUber = localFont({
   src: "../public/Fonts/fonnts.com-Azo_Sans_Uber_Regular.otf",
   variable: "--font-azo-uber",
   weight: "400",
+  display: "swap",
+});
+
+const moonGet = localFont({
+  src: "../public/Fonts/moon_get/moon_get-Heavy.otf",
+  variable: "--font-moon-get",
+  weight: "900",
   display: "swap",
 });
 
@@ -117,6 +132,45 @@ const bricolageGrotesque = localFont({
     },
   ],
   variable: "--font-bricolage",
+  display: "swap",
+});
+
+const playpenSansDeva = localFont({
+  src: [
+    {
+      path: "../public/Fonts/Playpen_Sans_Deva/static/PlaypenSansDeva-Regular.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../public/Fonts/Playpen_Sans_Deva/static/PlaypenSansDeva-Medium.ttf",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../public/Fonts/Playpen_Sans_Deva/static/PlaypenSansDeva-SemiBold.ttf",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../public/Fonts/Playpen_Sans_Deva/static/PlaypenSansDeva-Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../public/Fonts/Playpen_Sans_Deva/static/PlaypenSansDeva-ExtraBold.ttf",
+      weight: "800",
+      style: "normal",
+    },
+  ],
+  variable: "--font-playpen",
+  display: "swap",
+});
+
+const goldyBurst = localFont({
+  src: "../public/Fonts/Goldy Burst.ttf",
+  variable: "--font-goldy",
+  weight: "400",
   display: "swap",
 });
 
@@ -176,7 +230,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${bebasNeue.variable} ${roboto.variable} ${dmSans.variable} ${fuzzyBubbles.variable} ${appleGaramond.variable} ${bethanyElingston.variable} ${azoSansUber.variable} ${cocogooseProBold.variable} ${authorBold.variable} ${bricolageGrotesque.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interBlack.variable} ${bebasNeue.variable} ${roboto.variable} ${dmSans.variable} ${garamond.variable} ${bethanyElingston.variable} ${azoSansUber.variable} ${moonGet.variable} ${cocogooseProBold.variable} ${authorBold.variable} ${bricolageGrotesque.variable} ${playpenSansDeva.variable} ${goldyBurst.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <SiteJsonLd />

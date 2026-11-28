@@ -1,0 +1,22 @@
+---
+description: WIP canvas is /landing2 — do not touch /landing, /, or /landing3 unless asked
+alwaysApply: true
+---
+
+# Landing2 workspace (WIP)
+
+## Where to build
+
+- **Active canvas:** `http://localhost:3000/landing2` → `app/landing2/page.tsx` (+ shared soft landing components when wiring from that page)
+- Soft styles: `app/landing/landing-soft.css` (shared with `/landing` — prefer page-local overrides or landing2-only CSS if changes should not affect `/landing`)
+
+## Do not touch unless the user explicitly asks
+
+- **`/landing`** (`app/landing/`) — previous soft landing
+- **`/`** and **`components/gouti/GoutiLanding.tsx`** — live homepage
+- **`/landing3`** — Excalidraw-inspired experiment archive
+- **`app/gouti/report-preview/page.tsx`** — locked report template
+
+## Ship
+
+Only promote landing2 → `/landing` or live `/` when the user **explicitly** asks to ship or replace.

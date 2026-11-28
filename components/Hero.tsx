@@ -133,7 +133,7 @@ export default function Hero({
                 />
                 <p
                   className="whitespace-nowrap text-sm text-[#072333]"
-                  style={{ fontFamily: "var(--font-fuzzy)" }}
+                  style={{ fontFamily: "var(--font-playpen), cursive" }}
                 >
                   yours will look like this
                 </p>

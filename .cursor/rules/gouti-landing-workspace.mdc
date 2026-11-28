@@ -1,0 +1,25 @@
+---
+description: New landing is built under /gouti only; live / stays unchanged until promoted.
+alwaysApply: true
+---
+
+# Gouti landing workspace (WIP)
+
+## Where to build
+
+- **New landing:** `http://localhost:3000/gouti` → `app/gouti/page.tsx` and **`components/gouti/v2/**`**
+- Compose sections in v2; wire them from `app/gouti/page.tsx`.
+
+## Do not touch for landing iteration
+
+- **`app/page.tsx`** and **`components/gouti/GoutiLanding.tsx`** (live homepage at `/`)
+- **`/gouti/landing`** only redirects to `/` — not the WIP canvas
+
+## Ship to production
+
+Only change `/` or promote v2 → live when the user **explicitly** asks to ship or replace the homepage.
+
+## Tooling
+
+- **Agentation** (dev): `components/AgentationDev.tsx` via `app/gouti/layout.tsx`
+- **`app/gouti/report-preview/page.tsx`** remains locked (report template) unless the user asks for report changes

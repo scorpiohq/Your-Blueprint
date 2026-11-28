@@ -20,10 +20,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Submission not found" }, { status: 404 });
   }
 
+  const hasReport =
+    submission.report_status === "ready" &&
+    submission.report_json != null &&
+    typeof submission.report_json === "object";
+
   return NextResponse.json({
     submissionId: submission.id,
     paymentStatus: submission.payment_status,
     reportStatus: submission.report_status,
-    ready: submission.report_status === "ready",
+    ready: hasReport,
   });
 }

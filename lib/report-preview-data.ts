@@ -16,6 +16,8 @@ export type ReportData = {
   gameplanCopyLine1: string;
   gameplanCopyLine2: string;
   gameplanCopyLine3: string;
+  /** Page-2 Blueprint Breakdown paragraphs (Stage 3). Count not fixed. */
+  blueprintBreakdown?: string[];
 };
 
 export const previewReportData: ReportData = {

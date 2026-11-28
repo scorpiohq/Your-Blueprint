@@ -47,7 +47,7 @@ export async function GET(request: Request) {
       }
 
       const pdf = await generateReportPdf(
-        `/report-export?submission_id=${encodeURIComponent(submissionId)}`,
+        `/blueprint-export?submission_id=${encodeURIComponent(submissionId)}`,
         origin,
       );
       const slug =
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const pdf = await generateReportPdf("/report-export", origin);
+    const pdf = await generateReportPdf("/blueprint-export", origin);
     const slug = sanitizeFileName(name) || "blueprint";
 
     return new Response(Buffer.from(pdf), {

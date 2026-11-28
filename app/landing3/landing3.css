@@ -1,0 +1,770 @@
+/* /landing3 — Excalidraw+-inspired sandbox for Your Blueprint */
+
+.l3 {
+  --l3-ink: #2f3d66;
+  --l3-muted: #5c6478;
+  --l3-bg: #f7f7f5;
+  --l3-dot: rgba(120, 140, 170, 0.16);
+  --l3-card: #ffffff;
+  --l3-line: rgba(17, 17, 17, 0.08);
+  --l3-purple: #6965db;
+  --l3-green: #c6ef8a;
+  min-height: 100vh;
+  background: var(--l3-bg);
+  color: var(--l3-ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+.l3 a {
+  color: inherit;
+}
+
+/* —— Header —— */
+.l3-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem clamp(1rem, 3vw, 2rem);
+  background: rgba(247, 247, 245, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid transparent;
+}
+
+.l3-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+}
+
+.l3-header__mark {
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 0.4rem;
+  background: #ff9914;
+  border: 1.5px solid #111;
+  color: #111;
+  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.l3-header__name {
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--l3-ink);
+}
+
+.l3-header__nav {
+  display: none;
+  align-items: center;
+  gap: 1.35rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--l3-muted);
+}
+
+.l3-header__nav a {
+  text-decoration: none;
+}
+
+.l3-header__nav a:hover {
+  color: var(--l3-ink);
+}
+
+.l3-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.l3-header__signin {
+  display: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--l3-ink);
+}
+
+.l3-header__cta {
+  min-height: 2.55rem !important;
+  padding-inline: 1rem !important;
+  font-size: 0.92rem !important;
+}
+
+@media (min-width: 900px) {
+  .l3-header__nav,
+  .l3-header__signin {
+    display: inline-flex;
+  }
+}
+
+/* —— Hero —— */
+.l3-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(28rem, 72vh, 40rem);
+  display: grid;
+  place-items: center;
+  padding: clamp(3.5rem, 8vw, 6.5rem) 1.25rem clamp(4rem, 9vw, 7rem);
+  background-image: radial-gradient(var(--l3-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.l3-hero__center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 44rem;
+}
+
+.l3-hero__eyebrow {
+  margin: 0 0 0.85rem;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(1rem, 2.2vw, 1.2rem);
+  font-weight: 500;
+  color: var(--l3-muted);
+}
+
+.l3-hero__title {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding: 0.12em 0.22em 0.18em;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(2.75rem, 8vw, 4.85rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: var(--l3-ink);
+}
+
+.l3-hero__mark {
+  position: absolute;
+  z-index: 0;
+  left: -3%;
+  right: -3%;
+  top: 18%;
+  bottom: 6%;
+  width: 106%;
+  height: 74%;
+  transform: rotate(-1.2deg);
+}
+
+.l3-hero__title-text {
+  position: relative;
+  z-index: 1;
+}
+
+.l3-hero__sub {
+  margin: 1rem 0 0;
+  max-width: 28rem;
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.5;
+  color: var(--l3-muted);
+}
+
+.l3-hero__cta-wrap {
+  position: relative;
+  margin-top: 1.65rem;
+}
+
+.l3-hero__nudge {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - 0.2rem);
+  left: calc(100% - 0.55rem);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.15rem;
+  width: max-content;
+  pointer-events: none;
+}
+
+.l3-hero__nudge-arrow {
+  width: 3.5rem;
+  height: auto;
+  margin-top: -0.15rem;
+  transform: translate(-0.35rem, 0.05rem);
+}
+
+.l3-hero__nudge-copy {
+  margin: 1.05rem 0 0;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(0.95rem, 1.8vw, 1.12rem);
+  font-weight: 500;
+  color: #8f84d8;
+  transform: rotate(-4deg);
+  white-space: nowrap;
+}
+
+.l3-hero__heart {
+  width: 1.15rem;
+  margin-top: 1.35rem;
+  transform: rotate(8deg);
+}
+
+.l3-cursor {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.05rem;
+  pointer-events: none;
+}
+
+.l3-cursor--tip-right {
+  flex-direction: row-reverse;
+}
+
+.l3-cursor--tip-right .l3-cursor__ptr {
+  transform: scaleX(-1);
+}
+
+.l3-cursor--tip-right .l3-cursor__tag {
+  margin-right: -0.15rem;
+  margin-left: 0;
+}
+
+.l3-cursor__tag {
+  margin-top: 1.05rem;
+  margin-left: -0.15rem;
+  padding: 0.2rem 0.5rem 0.24rem;
+  border-radius: 0.4rem;
+  border: 1.35px solid #111;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #111;
+  white-space: nowrap;
+  box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.08);
+}
+
+.l3-hero__cursor--a {
+  top: 14%;
+  left: max(0.5rem, calc(50% - 18rem));
+  transform: rotate(-7deg);
+}
+
+.l3-hero__cursor--b {
+  top: 58%;
+  left: max(0.5rem, calc(50% - 16rem));
+  transform: rotate(5deg);
+}
+
+.l3-hero__doodles {
+  position: absolute;
+  z-index: 1;
+  top: 10%;
+  right: max(0.5rem, calc(50% - 20rem));
+  width: 11rem;
+  height: 12rem;
+  pointer-events: none;
+}
+
+.l3-doodle {
+  position: absolute;
+  display: block;
+  border-radius: 999px;
+}
+
+.l3-doodle--a {
+  top: 8%;
+  left: 20%;
+  width: 2.2rem;
+  height: 0.35rem;
+  background: #8fd4a8;
+  transform: rotate(-28deg);
+  border-radius: 2px;
+}
+
+.l3-doodle--b {
+  top: 4%;
+  left: 55%;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 3px solid #f3a7bc;
+  background: transparent;
+}
+
+.l3-doodle--c {
+  top: 28%;
+  left: 72%;
+  width: 0.85rem;
+  height: 0.85rem;
+  background: #8ec5f2;
+}
+
+.l3-doodle--d {
+  top: 36%;
+  left: 48%;
+  width: 2.4rem;
+  height: 0.35rem;
+  background: #f0a56a;
+  transform: rotate(18deg);
+  border-radius: 2px;
+}
+
+.l3-doodle--e {
+  top: 48%;
+  left: 18%;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 3px solid #b9a0e8;
+  background: transparent;
+  border-radius: 40% 60% 55% 45%;
+}
+
+.l3-doodle--f {
+  top: 58%;
+  left: 62%;
+  width: 0.7rem;
+  height: 0.7rem;
+  background: #f2c94c;
+}
+
+.l3-doodle--g {
+  top: 72%;
+  left: 34%;
+  width: 2rem;
+  height: 0.32rem;
+  background: #f3a7bc;
+  transform: rotate(-14deg);
+  border-radius: 2px;
+}
+
+.l3-doodle--h {
+  top: 78%;
+  left: 70%;
+  width: 0.9rem;
+  height: 0.9rem;
+  background: #8ec5f2;
+  opacity: 0.85;
+}
+
+@media (max-width: 639px) {
+  .l3-hero__nudge {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-top: 0.85rem;
+    justify-content: center;
+  }
+
+  .l3-hero__cursor--a,
+  .l3-hero__cursor--b {
+    scale: 0.86;
+  }
+
+  .l3-hero__cursor--b {
+    top: 70%;
+  }
+
+  .l3-hero__doodles {
+    width: 7.5rem;
+    height: 9rem;
+    opacity: 0.85;
+  }
+}
+
+/* —— Trust —— */
+.l3-trust {
+  padding: 1.75rem 1.25rem 2.5rem;
+  text-align: center;
+  border-top: 1px solid var(--l3-line);
+  border-bottom: 1px solid var(--l3-line);
+  background: #fff;
+}
+
+.l3-trust__label {
+  margin: 0 0 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9aa0ae;
+}
+
+.l3-trust__row {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem 1.75rem;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(1.05rem, 2vw, 1.25rem);
+  font-weight: 500;
+  color: #a0a6b4;
+}
+
+/* —— Shared sections —— */
+.l3-section {
+  padding: clamp(3.5rem, 8vw, 5.5rem) 1.25rem;
+}
+
+.l3-section__inner {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+}
+
+.l3-kicker {
+  margin: 0 0 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l3-purple);
+}
+
+.l3-h2 {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(2rem, 4.5vw, 3.1rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--l3-ink);
+}
+
+.l3-h2-mark {
+  display: inline-block;
+  padding: 0 0.12em;
+  background: var(--l3-green);
+  border-radius: 0.35em;
+}
+
+.l3-lead {
+  margin: 0.9rem 0 0;
+  max-width: 38rem;
+  font-size: 1.05rem;
+  line-height: 1.55;
+  color: var(--l3-muted);
+}
+
+/* —— Create / how —— */
+.l3-create {
+  background-image: radial-gradient(var(--l3-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.l3-create__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .l3-create__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+.l3-card {
+  padding: 1.35rem 1.25rem 1.5rem;
+  border: 1.5px solid #111;
+  border-radius: 1.15rem;
+  background: var(--l3-card);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.06);
+}
+
+.l3-card__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  margin-bottom: 0.85rem;
+  border-radius: 999px;
+  background: #efeefc;
+  border: 1.25px solid #111;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.l3-card__title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.l3-card__body {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--l3-muted);
+}
+
+/* —— Use cases —— */
+.l3-usecases {
+  background: #fff;
+}
+
+.l3-usecases__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .l3-usecases__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.l3-use {
+  padding: 1.4rem 1.25rem 1.35rem;
+  border-radius: 1.15rem;
+  border: 1px solid var(--l3-line);
+  background: var(--l3-bg);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.l3-use:hover {
+  border-color: rgba(105, 101, 219, 0.35);
+  transform: translateY(-2px);
+}
+
+.l3-use__title {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.l3-use__body {
+  margin: 0 0 0.85rem;
+  font-size: 0.98rem;
+  line-height: 1.5;
+  color: var(--l3-muted);
+}
+
+.l3-use__link {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--l3-purple);
+}
+
+/* —— Love / quotes —— */
+.l3-love {
+  background-image: radial-gradient(var(--l3-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.l3-love__grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .l3-love__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.l3-quote {
+  margin: 0;
+  padding: 1.35rem 1.25rem;
+  border-radius: 1.15rem;
+  border: 1.5px solid #111;
+  background: #fff;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.l3-quote__text {
+  margin: 0 0 1rem;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  color: var(--l3-ink);
+}
+
+.l3-quote__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  font-size: 0.9rem;
+  color: var(--l3-muted);
+}
+
+.l3-quote__meta strong {
+  color: var(--l3-ink);
+}
+
+/* —— Pricing dual cards —— */
+.l3-pricing {
+  background: #fff;
+}
+
+.l3-pricing__inner {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 768px) {
+  .l3-pricing__inner {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.25rem;
+    align-items: stretch;
+  }
+}
+
+.l3-price-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.75rem 1.5rem 1.85rem;
+  border-radius: 1.35rem;
+  border: 1.5px solid #111;
+}
+
+.l3-price-card--soft {
+  background: var(--l3-bg);
+}
+
+.l3-price-card--main {
+  background: #efeefc;
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.08);
+}
+
+.l3-price-card__eyebrow {
+  margin: 0 0 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l3-purple);
+}
+
+.l3-price-card__title {
+  margin: 0;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: clamp(1.65rem, 3vw, 2.1rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.l3-price-card__body {
+  margin: 0.65rem 0 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--l3-muted);
+}
+
+.l3-price-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  margin: 0 0 1.15rem;
+}
+
+.l3-price-card__was {
+  font-size: 1.05rem;
+  color: #9aa0ae;
+  text-decoration: line-through;
+}
+
+.l3-price-card__now {
+  font-family: var(--font-bricolage), "Bricolage Grotesque", sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* —— Footer —— */
+.l3-footer {
+  padding: 3rem 1.25rem 2rem;
+  background: #111;
+  color: #f4f4f4;
+}
+
+.l3-footer__inner {
+  width: min(100%, 68rem);
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .l3-footer__inner {
+    grid-template-columns: 1.1fr 1.6fr;
+    gap: 3rem;
+  }
+}
+
+.l3-footer__brand {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.l3-footer__name {
+  margin: 0;
+  font-family: var(--font-playpen), "Playpen Sans Deva", cursive;
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+
+.l3-footer__tag {
+  margin: 0.2rem 0 0;
+  font-size: 0.92rem;
+  color: #a8aebc;
+}
+
+.l3-footer__cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .l3-footer__cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.l3-footer__cols h3 {
+  margin: 0 0 0.65rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b93a5;
+}
+
+.l3-footer__cols a {
+  display: block;
+  margin-bottom: 0.45rem;
+  font-size: 0.95rem;
+  text-decoration: none;
+  color: #e8eaf0;
+}
+
+.l3-footer__cols a:hover {
+  color: #fff;
+}
+
+.l3-footer__copy {
+  width: min(100%, 68rem);
+  margin: 2.25rem auto 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.82rem;
+  color: #8b93a5;
+}

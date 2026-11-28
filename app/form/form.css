@@ -1,0 +1,69 @@
+/* /form — soft landing2 journey styles */
+
+.form2-progress {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  width: 100%;
+  height: 4px;
+  background: #f0f0f0;
+  overflow: hidden;
+}
+
+.form2-progress__fill {
+  height: 100%;
+  background: #ffa126;
+  transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.form2-intro-cta.l2-soft-cta {
+  min-width: min(100%, 16.5rem);
+}
+
+/* Whole form — system UI stack (beats globals .form-journey Roboto) */
+.form-journey {
+  font-family: system-ui, -apple-system, "system-ui", "Segoe UI", Roboto, Oxygen,
+    Ubuntu, Cantarell, "Fira Sans", "Droid Sans", "Helvetica Neue", sans-serif !important;
+}
+
+.form-journey .form-question,
+.form-journey .form-placeholder-text,
+.form-journey .form-option-text,
+.form-journey .form-action-btn,
+.form-journey .form-step-number,
+.form-journey input,
+.form-journey button,
+.form-journey li,
+.form-journey span,
+.form-journey p,
+.form-journey h1 {
+  font-family: inherit;
+}
+
+/*
+  Every question — single number badge (no / total):
+  - small screens: number on top, question below
+  - bigger screens: one line (number left, question right)
+*/
+.form-journey .form-step-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+}
+
+.form-journey .form-step-number {
+  flex-shrink: 0;
+}
+
+.form-journey .form-step-heading .form-question {
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .form-journey .form-step-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.65rem;
+  }
+}

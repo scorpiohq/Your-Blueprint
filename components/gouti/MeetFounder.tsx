@@ -10,14 +10,18 @@ export default function MeetFounder({
   countryName,
   flag,
   salePrice = "$9",
+  variant = "brutal",
 }: {
   countryName?: string | null;
   flag?: string | null;
   salePrice?: string;
+  /** Soft = Stanley-style eyebrow instead of brutal badge. */
+  variant?: "brutal" | "soft";
 } = {}) {
   const placeLabel = countryName
     ? `${countryName}${flag ? ` ${flag}` : ""}`
     : null;
+  const soft = variant === "soft";
 
   return (
     <section
@@ -27,9 +31,15 @@ export default function MeetFounder({
     >
       <div className="mx-auto w-full max-w-[42rem]">
         <Reveal className="mb-8 flex justify-center sm:mb-10">
-          <span className="inline-block border border-black bg-[#E5C4A1] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-black shadow-[3px_3px_0_0_#000] sm:text-xs">
-            ABOUT CREATOR
-          </span>
+          {soft ? (
+            <p className="text-[12px] font-semibold tracking-[0.16em] text-[#FFA126] sm:text-[13px]">
+              — ABOUT CREATOR
+            </p>
+          ) : (
+            <span className="inline-block border border-black bg-[#E5C4A1] px-4 py-2 text-[11px] font-semibold tracking-[0.12em] text-black shadow-[3px_3px_0_0_#000] sm:text-xs">
+              ABOUT CREATOR
+            </span>
+          )}
         </Reveal>
 
         <Reveal className="meet-founder__inner">

@@ -1,5 +1,6 @@
 import PromptPageContent from "@/components/PromptPageContent";
 import ReportPageShell from "@/components/ReportPageShell";
+import { blueprintPath } from "@/lib/craft-report";
 import { getSubmissionForReportPage } from "@/lib/submissions";
 
 export const dynamic = "force-dynamic";
@@ -39,11 +40,7 @@ export default async function GoutiPromptPage({
       scaleReport={false}
       shellClassName="bg-[#F7F7F7]"
       giftHref={giftHref}
-      reportHref={
-        publicId
-          ? `/report/${encodeURIComponent(publicId)}`
-          : "/gouti/report-preview"
-      }
+      reportHref={publicId ? blueprintPath(publicId) : "/gouti/report-preview"}
       showGiftLink={false}
     >
       <PromptPageContent userName={userName} shortThanks />

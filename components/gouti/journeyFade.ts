@@ -68,7 +68,12 @@ export function journeyFadeThen(
 export function journeyFadeTo(
   href: string,
   router: RouterLike,
-  options?: { replace?: boolean; durationMs?: number },
+  options?: {
+    replace?: boolean;
+    durationMs?: number;
+    /** Full document load — reliable after Set-Cookie + server blueprint page */
+    hardNavigate?: boolean;
+  },
 ) {
   if (typeof window === "undefined") {
     router.push(href);
@@ -80,6 +85,10 @@ export function journeyFadeTo(
   const durationMs = prefersReduced ? 0 : (options?.durationMs ?? 520);
 
   coverThen(() => {
+    if (options?.hardNavigate) {
+      window.location.assign(href);
+      return;
+    }
     if (options?.replace) router.replace(href);
     else router.push(href);
   }, durationMs);

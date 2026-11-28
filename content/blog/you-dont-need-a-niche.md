@@ -2,8 +2,8 @@
 title: "Introducing Your Blueprint"
 description: "Your Blueprint to Start your Social Media journey."
 date: "2026-10-09"
-image: "/blog/you-dont-need-a-niche.jpg"
-imageAlt: "An open notebook with one sentence written on a mostly blank page."
+image: "/Blogs/Blog-1.png"
+imageAlt: "Introducing Your Blueprint cover"
 ---
 
 Hey there

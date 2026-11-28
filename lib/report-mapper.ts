@@ -1,6 +1,8 @@
 import {
   DISPLAY_LIMITS,
   enforceStage2Limits,
+  enforceStage3Breakdown,
+  normalizeBlueprintBreakdown,
   parseMissingLines,
   trimDisplayField,
 } from "@/lib/report-limits";
@@ -22,9 +24,15 @@ export type Stage2ReportJson = {
   cta_button_text?: string;
 };
 
+export type Stage3ReportJson = {
+  blueprint_breakdown?: string[];
+};
+
 export type StoredReportJson = {
   stage1?: Record<string, unknown>;
   stage2: Stage2ReportJson;
+  /** Page-2 Blueprint Breakdown (optional until Stage 3 ships everywhere). */
+  stage3?: Stage3ReportJson;
   generated_at: string;
 };
 
@@ -55,7 +63,8 @@ export function mapSubmissionToReportData(
   reportJson: StoredReportJson,
 ): ReportData {
   const stage2 = enforceStage2Limits(reportJson.stage2);
-  const profileFile = submission.profile_image_reference || "avatar_male_01.svg";
+  const profileFile =
+    submission.profile_image_reference || "avatar-1.png";
   const profileImage = profileFile.startsWith("/")
     ? profileFile
     : profileFile.startsWith("http")
@@ -64,6 +73,10 @@ export function mapSubmissionToReportData(
 
   const [gameplanCopyLine1, gameplanCopyLine2, gameplanCopyLine3] =
     parseMissingLines(asString(stage2.missing_paragraph));
+
+  const blueprintBreakdown = enforceStage3Breakdown(
+    normalizeBlueprintBreakdown(reportJson.stage3?.blueprint_breakdown),
+  );
 
   return {
     name: trimDisplayField(submission.name || "Creator", DISPLAY_LIMITS.name),
@@ -92,5 +105,6 @@ export function mapSubmissionToReportData(
     gameplanCopyLine1,
     gameplanCopyLine2,
     gameplanCopyLine3,
+    ...(blueprintBreakdown.length > 0 ? { blueprintBreakdown } : {}),
   };
 }

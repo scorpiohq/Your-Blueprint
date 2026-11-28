@@ -6,6 +6,7 @@ import {
   BlogShell,
   blogBricolage,
   blogDmSans,
+  blogGaramond,
 } from "@/components/blog/BlogShell";
 import { BLOG_BASE, formatPostDate, type BlogPost } from "@/lib/blog";
 
@@ -24,22 +25,6 @@ function BookIcon() {
     >
       <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z" />
       <path d="M4 5.5V21.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      className="h-3.5 w-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -70,12 +55,23 @@ function EssayLink({
 export default function BlogPostLayout({
   post,
   morePosts = [],
+  blogBase = BLOG_BASE,
+  header,
+  footer,
+  moreVariant = "list",
 }: {
   post: BlogPost;
   morePosts?: BlogPost[];
+  /** Override when mounting a copy under another path (e.g. /landing2/blog). */
+  blogBase?: string;
+  /** Pass through to BlogShell (replace or omit chrome). */
+  header?: ReactNode | null;
+  footer?: ReactNode | null;
+  /** Related posts: classic underlined list, or Basecamp-style chips. */
+  moreVariant?: "list" | "chips";
 }) {
   return (
-    <BlogShell canvas="white">
+    <BlogShell canvas="white" header={header} footer={footer}>
       <article className="mx-auto w-full max-w-3xl">
         <header className="mb-8 flex flex-col items-start text-left sm:mb-10">
           <span
@@ -88,7 +84,7 @@ export default function BlogPostLayout({
           </span>
 
           <Link
-            href={BLOG_BASE}
+            href={blogBase}
             className="mb-4 inline-block text-sm font-medium text-[#6B6B6B] no-underline hover:text-[#121212] sm:mb-5 sm:text-base"
             style={blogDmSans}
           >
@@ -96,8 +92,8 @@ export default function BlogPostLayout({
           </Link>
 
           <h1
-            className="mb-4 text-[clamp(2rem,5.5vw,3.15rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-[#121212]"
-            style={blogBricolage}
+            className="mb-4 text-[clamp(2rem,5.5vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.02em] text-[#2f3d66]"
+            style={blogGaramond}
           >
             {post.title}
           </h1>
@@ -111,13 +107,16 @@ export default function BlogPostLayout({
             </p>
           ) : null}
 
-          <span
-            className="inline-flex items-center gap-2 border-2 border-black bg-white px-3 py-1.5 text-xs font-medium text-black shadow-[2px_2px_0_0_#000] sm:text-sm"
+          <p
+            className="text-sm font-normal text-[#5c676d] sm:text-[0.95rem]"
             style={blogDmSans}
           >
-            <ClockIcon />
             {formatPostDate(post.date)}
-          </span>
+            <span className="mx-2 text-[#5c676d]/70" aria-hidden="true">
+              |
+            </span>
+            Andy
+          </p>
 
           <div className="mt-8 h-px w-full bg-black/15 sm:mt-10" />
         </header>
@@ -176,8 +175,8 @@ export default function BlogPostLayout({
             <p className="text-[1.05rem] leading-snug text-[#243038]">
               <span className="font-semibold">Andy</span>
               {", "}
-              <a href="mailto:andy@yourblueprint.in" className={essayLink}>
-                andy@yourblueprint.in
+              <a href="mailto:andy@your-blueprint.com" className={essayLink}>
+                andy@your-blueprint.com
               </a>
             </p>
             <p className="mt-0.5 text-[0.95rem] text-[#5c676d]">
@@ -187,30 +186,72 @@ export default function BlogPostLayout({
         </footer>
 
         {morePosts.length > 0 ? (
-          <nav
-            aria-label="Few more articles"
-            className="mt-16 w-full border-t border-[#243038]/10 pt-10 text-left sm:mt-20"
-          >
-            <p
-              className={`mb-5 text-[1.05rem] font-semibold leading-snug ${essayLink}`}
-              style={blogBricolage}
+          moreVariant === "chips" ? (
+            <nav
+              aria-label="Other blogs"
+              className="l2-blog-more mt-16 w-full border-t border-[#243038]/10 pt-10 sm:mt-20"
             >
-              ✵ Few More Articles
-            </p>
-            <ul className="m-0 flex list-none flex-col gap-4 p-0">
-              {morePosts.map((related) => (
-                <li key={related.slug} className="m-0 p-0">
-                  <Link
-                    href={`${BLOG_BASE}/${related.slug}`}
-                    className={`text-[1.05rem] leading-snug ${essayLink}`}
-                    style={blogDmSans}
-                  >
-                    {related.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+              <p className="l2-blog-more__heading">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="l2-blog-more__icon"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden
+                >
+                  <path d="M8 4.5h6.5L18 8v10.5A1.5 1.5 0 0 1 16.5 20h-8A1.5 1.5 0 0 1 7 18.5v-12A2 2 0 0 1 9 4.5Z" />
+                  <path d="M14.5 4.5V8H18" />
+                  <path d="M10 12h4.5M10 15.5h4.5" />
+                </svg>
+                Other Blogs
+              </p>
+              <ul className="l2-blog-more__list">
+                {morePosts.map((related, index) => (
+                  <li key={related.slug} className="l2-blog-more__item">
+                    <Link
+                      href={`${blogBase}/${related.slug}`}
+                      className="l2-blog-more__chip"
+                    >
+                      {index < 2 ? (
+                        <span className="l2-blog-more__new" aria-hidden>
+                          NEW!
+                        </span>
+                      ) : null}
+                      {related.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : (
+            <nav
+              aria-label="Few more articles"
+              className="mt-16 w-full border-t border-[#243038]/10 pt-10 text-left sm:mt-20"
+            >
+              <p
+                className={`mb-5 text-[1.05rem] font-semibold leading-snug ${essayLink}`}
+                style={blogBricolage}
+              >
+                ✵ Few More Articles
+              </p>
+              <ul className="m-0 flex list-none flex-col gap-4 p-0">
+                {morePosts.map((related) => (
+                  <li key={related.slug} className="m-0 p-0">
+                    <Link
+                      href={`${blogBase}/${related.slug}`}
+                      className={`text-[1.05rem] leading-snug ${essayLink}`}
+                      style={blogDmSans}
+                    >
+                      {related.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )
         ) : null}
       </article>
     </BlogShell>

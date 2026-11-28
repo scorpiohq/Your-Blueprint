@@ -1,11 +1,10 @@
 import { toCanvas } from "html-to-image";
 import { jsPDF } from "jspdf";
 import { isIosDevice } from "@/lib/report-print-device";
-
-const REPORT_WIDTH = 2214;
-const REPORT_HEIGHT = 3365;
-const PAGE_WIDTH_MM = 210;
-const PAGE_HEIGHT_MM = 297;
+import {
+  BLUEPRINT_EXPORT_HEIGHT,
+  BLUEPRINT_EXPORT_WIDTH,
+} from "@/lib/blueprint-export-dimensions";
 
 function getPdfFileName() {
   const heading = document.querySelector("#report-pdf-source h1");
@@ -21,7 +20,12 @@ function toAbsoluteUrl(href: string) {
   }
 }
 
-function addReportLinks(pdf: jsPDF, source: HTMLElement) {
+function addReportLinks(
+  pdf: jsPDF,
+  source: HTMLElement,
+  pageW: number,
+  pageH: number,
+) {
   const sourceRect = source.getBoundingClientRect();
   if (sourceRect.width === 0 || sourceRect.height === 0) return;
 
@@ -34,11 +38,10 @@ function addReportLinks(pdf: jsPDF, source: HTMLElement) {
     if (!href.startsWith("http")) continue;
 
     const rect = link.getBoundingClientRect();
-    const x =
-      ((rect.left - sourceRect.left) / sourceRect.width) * PAGE_WIDTH_MM;
-    const y = ((rect.top - sourceRect.top) / sourceRect.height) * PAGE_HEIGHT_MM;
-    const width = (rect.width / sourceRect.width) * PAGE_WIDTH_MM;
-    const height = (rect.height / sourceRect.height) * PAGE_HEIGHT_MM;
+    const x = ((rect.left - sourceRect.left) / sourceRect.width) * pageW;
+    const y = ((rect.top - sourceRect.top) / sourceRect.height) * pageH;
+    const width = (rect.width / sourceRect.width) * pageW;
+    const height = (rect.height / sourceRect.height) * pageH;
 
     if (width < 2 || height < 2) continue;
 
@@ -68,24 +71,32 @@ export async function captureReportPdfBlob() {
     }),
   );
 
+  const expectedW = source.offsetWidth || BLUEPRINT_EXPORT_WIDTH;
+  const expectedH = source.offsetHeight || BLUEPRINT_EXPORT_HEIGHT;
+
   const canvas = await toCanvas(source, {
     cacheBust: true,
-    pixelRatio: 1,
-    width: REPORT_WIDTH,
-    height: REPORT_HEIGHT,
-    backgroundColor: "#ffffff",
+    pixelRatio: 2,
+    width: expectedW,
+    height: expectedH,
+    backgroundColor: "#f4f0ef",
   });
 
+  const imgW = canvas.width;
+  const imgH = canvas.height;
+
+  // Same canvas size as Puppeteer (full cream frame), not shrunk to A4.
   const pdf = new jsPDF({
     orientation: "portrait",
-    unit: "mm",
-    format: "a4",
+    unit: "px",
+    format: [imgW, imgH],
     compress: true,
+    hotfixes: ["px_scaling"],
   });
 
-  const image = canvas.toDataURL("image/jpeg", 0.86);
-  pdf.addImage(image, "JPEG", 0, 0, PAGE_WIDTH_MM, PAGE_HEIGHT_MM, undefined, "FAST");
-  addReportLinks(pdf, source);
+  const image = canvas.toDataURL("image/png");
+  pdf.addImage(image, "PNG", 0, 0, imgW, imgH, undefined, "FAST");
+  addReportLinks(pdf, source, imgW, imgH);
 
   return {
     blob: pdf.output("blob"),

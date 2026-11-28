@@ -80,10 +80,13 @@ export default function ReportReadyHero({
   userName,
   submissionId,
   giftHref,
+  /** Text before the italic first name, e.g. "You Actually Started," */
+  headline = "You Actually Started,",
 }: {
   userName: string;
   submissionId?: string;
   giftHref?: string | false;
+  headline?: string;
 }) {
   const firstName = userName.trim().split(/\s+/)[0] || "there";
   const [linkPhase, setLinkPhase] = useState<"idle" | "loading" | "error">(
@@ -137,7 +140,7 @@ export default function ReportReadyHero({
               'var(--font-bricolage), "Bricolage Grotesque", sans-serif',
           }}
         >
-          You Actually Started,{" "}
+          {headline}{" "}
           <span
             className="relative inline-block px-[0.06em] pb-[0.08em] italic"
             style={{

@@ -1,0 +1,1 @@
+export { default } from "@/app/gouti/report-pages-3/layout";

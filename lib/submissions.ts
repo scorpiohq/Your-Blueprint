@@ -1,24 +1,8 @@
+import { pickRandomMascotAvatar } from "@/lib/mascot-avatars";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import type { StoredReportJson } from "@/lib/report-mapper";
 
 export type ReportStatus = "pending" | "generating" | "ready" | "failed";
-
-const avatarsByGender: Record<string, string[]> = {
-  male: [
-    "avatar_male_01.svg",
-    "avatar_male_02.svg",
-    "avatar_male_03.svg",
-    "avatar_male_04.svg",
-    "avatar_male_05.svg",
-  ],
-  female: [
-    "avatar_female_01.svg",
-    "avatar_female_02.svg",
-    "avatar_female_03.svg",
-    "avatar_female_04.svg",
-    "avatar_female_05.svg",
-  ],
-};
 
 export type SubmissionPayload = {
   name: string;
@@ -28,12 +12,6 @@ export type SubmissionPayload = {
   gender: string | null;
   answers: Record<string, unknown>;
 };
-
-function pickAvatar(gender: string | null) {
-  const key = (gender || "").toLowerCase();
-  const list = avatarsByGender[key] || avatarsByGender.male;
-  return list[Math.floor(Math.random() * list.length)];
-}
 
 function isPublicAccessId(value: string) {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
@@ -47,7 +25,8 @@ export type CreatedSubmission = {
 };
 
 export async function createPendingSubmission(payload: SubmissionPayload) {
-  const finalImageReference = pickAvatar(payload.gender);
+  // Gender is still collected on the form; mascots are gender-neutral so pick at random.
+  const finalImageReference = pickRandomMascotAvatar();
 
   const { data, error } = await supabaseAdmin
     .from("submissions")
@@ -168,14 +147,22 @@ export async function saveGeneratedReport(
 }
 
 export async function getSubmissionForGeneration(submissionId: string) {
-  const { data, error } = await supabaseAdmin
+  const trimmed = submissionId.trim();
+  if (!trimmed) return null;
+
+  // Accept internal numeric id or public UUID (URL /blueprint/[id]).
+  let query = supabaseAdmin
     .from("submissions")
     .select(
       "id, public_id, name, email, age, location, gender, answers, profile_image_reference, payment_status, report_status, report_json",
     )
-    .eq("id", submissionId)
-    .eq("payment_status", "paid")
-    .single();
+    .eq("payment_status", "paid");
+
+  query = isPublicAccessId(trimmed)
+    ? query.eq("public_id", trimmed)
+    : query.eq("id", trimmed);
+
+  const { data, error } = await query.single();
 
   if (error || !data) {
     return null;
@@ -195,7 +182,7 @@ export async function getSubmissionReportStatus(publicId: string) {
 
   const { data, error } = await supabaseAdmin
     .from("submissions")
-    .select("public_id, payment_status, report_status")
+    .select("public_id, payment_status, report_status, report_json")
     .eq("public_id", publicId)
     .single();
 
@@ -208,6 +195,7 @@ export async function getSubmissionReportStatus(publicId: string) {
     public_id: String(data.public_id),
     payment_status: data.payment_status,
     report_status: data.report_status as ReportStatus,
+    report_json: data.report_json,
   };
 }
 

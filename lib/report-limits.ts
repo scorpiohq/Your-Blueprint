@@ -25,6 +25,19 @@ export const DISPLAY_LIMITS = {
   location: { maxWords: 6, maxChars: 32 },
 } as const;
 
+/** Page-2 Blueprint Breakdown (Stage 3). Prompt-editable; enforce in code. */
+export const STAGE3_LIMITS = {
+  blueprint_breakdown: {
+    /** Target band — valuable length without packing the hard ceiling. */
+    minWords: 450,
+    softMaxWords: 480,
+    /** Absolute ceiling — nothing crosses this. */
+    hardMaxWords: 510,
+    /** Layout guardrail — nothing crosses this. */
+    maxChars: 3000,
+  },
+} as const;
+
 export type Stage2Violation = {
   path: string;
   value: string;
@@ -592,4 +605,113 @@ export function trimDisplayField(
   limit: SlotLimit = DISPLAY_LIMITS.name,
 ) {
   return trimToLimit(value, limit);
+}
+
+export function normalizeBlueprintBreakdown(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+export function countBreakdownWords(paragraphs: string[]) {
+  return countWords(paragraphs.join(" "));
+}
+
+export function countBreakdownChars(paragraphs: string[]) {
+  return paragraphs.join(" ").length;
+}
+
+/**
+ * Hard-cap page-2 copy at 510 words / 3000 chars.
+ * Prefer model retries for quality; this only protects the frame if a draft still overshoots.
+ */
+export function enforceStage3Breakdown(paragraphs: string[]): string[] {
+  const cleaned = normalizeBlueprintBreakdown(paragraphs);
+  if (cleaned.length === 0) return cleaned;
+
+  const { hardMaxWords, maxChars } = STAGE3_LIMITS.blueprint_breakdown;
+  let joined = cleaned.join(" ").trim();
+
+  if (countWords(joined) > hardMaxWords) {
+    joined = joined.split(/\s+/).slice(0, hardMaxWords).join(" ");
+  }
+
+  if (joined.length > maxChars) {
+    joined = joined.slice(0, maxChars).replace(/\s+\S*$/, "").trim();
+  }
+
+  if (
+    countWords(joined) <= hardMaxWords &&
+    joined.length <= maxChars &&
+    countBreakdownWords(cleaned) <= hardMaxWords &&
+    countBreakdownChars(cleaned) <= maxChars
+  ) {
+    return cleaned;
+  }
+
+  // Keep as a single paragraph when we had to hard-clip — better than mid-thought shards.
+  return joined ? [joined] : cleaned;
+}
+
+export function findStage3Violations(paragraphs: string[]): Stage2Violation[] {
+  const cleaned = normalizeBlueprintBreakdown(paragraphs);
+  const words = countBreakdownWords(cleaned);
+  const chars = countBreakdownChars(cleaned);
+  const { minWords, softMaxWords, hardMaxWords, maxChars } =
+    STAGE3_LIMITS.blueprint_breakdown;
+  const joined = cleaned.join(" ");
+
+  if (cleaned.length === 0) {
+    return [
+      {
+        path: "blueprint_breakdown",
+        value: "",
+        reason: `empty — write ${minWords}-${softMaxWords} words (hard max ${hardMaxWords} words / ${maxChars} chars)`,
+      },
+    ];
+  }
+
+  if (words > hardMaxWords) {
+    return [
+      {
+        path: "blueprint_breakdown",
+        value: joined,
+        reason: `too long — hard max ${hardMaxWords} words (target ${minWords}-${softMaxWords})`,
+      },
+    ];
+  }
+
+  if (chars > maxChars) {
+    return [
+      {
+        path: "blueprint_breakdown",
+        value: joined,
+        reason: `too long — hard max ${maxChars} characters (also stay within ${minWords}-${softMaxWords} words)`,
+      },
+    ];
+  }
+
+  if (words > softMaxWords) {
+    return [
+      {
+        path: "blueprint_breakdown",
+        value: joined,
+        reason: `over soft max — cut to ${minWords}-${softMaxWords} words (hard max ${hardMaxWords} words / ${maxChars} chars)`,
+      },
+    ];
+  }
+
+  if (words < minWords) {
+    return [
+      {
+        path: "blueprint_breakdown",
+        value: joined,
+        reason: `too short — write at least ${minWords} words of real value (target up to ${softMaxWords}; max ${maxChars} chars)`,
+      },
+    ];
+  }
+
+  return [];
 }

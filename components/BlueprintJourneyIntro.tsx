@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import BlueprintLoadingBridge from "@/components/gouti/BlueprintLoadingBridge";
 import { journeyFadeIn } from "@/components/gouti/journeyFade";
+import SoftCta from "@/components/gouti/landing2/SoftCta";
 
 const START_LOADING_HOLD_MS = 1800;
 const START_LOADING_FADE_MS = 400;
@@ -88,10 +89,25 @@ const dmSans = {
   fontFamily: "var(--font-dm-sans), system-ui, sans-serif",
 } as const;
 
-function GoutiFormStart({ onComplete }: { onComplete: () => void }) {
+const garamond = {
+  fontFamily:
+    'var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif',
+} as const;
+
+function GoutiFormStart({
+  onComplete,
+  brand = false,
+}: {
+  onComplete: () => void;
+  /** /form2 landing2 craft — Garamond + SoftCta yellow */
+  brand?: boolean;
+}) {
   const [phase, setPhase] = useState<"loading" | "start">("loading");
   const [loaderOut, setLoaderOut] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
+
+  const headlineFont = brand ? garamond : bricolage;
+  const headlineWeight = brand ? 500 : 600;
 
   useEffect(() => {
     journeyFadeIn(280);
@@ -123,7 +139,9 @@ function GoutiFormStart({ onComplete }: { onComplete: () => void }) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center overflow-y-auto bg-white px-6 py-16">
+    <div
+      className={`flex min-h-screen items-center justify-center overflow-y-auto bg-white px-6 py-16${brand ? " landing-soft" : ""}`}
+    >
       <div
         className={`gouti-instructions flex w-full max-w-[26rem] flex-col items-start text-left ${
           fadeOut ? "gouti-instructions-leaving" : ""
@@ -140,40 +158,100 @@ function GoutiFormStart({ onComplete }: { onComplete: () => void }) {
         />
 
         <p
-          className="gouti-instructions-item mt-6 text-[1.35rem] font-semibold leading-snug tracking-[-0.03em] text-[#121212] sm:text-[1.5rem]"
-          style={{ ...bricolage, animationDelay: "140ms" }}
+          className="gouti-instructions-item mt-6 text-[1.35rem] leading-snug tracking-[-0.03em] text-[#121212] sm:text-[1.5rem]"
+          style={{
+            ...headlineFont,
+            fontWeight: headlineWeight,
+            animationDelay: "140ms",
+          }}
         >
           Hi Creator,
         </p>
         <p
-          className="gouti-instructions-item mt-2 text-[1.35rem] font-semibold leading-snug tracking-[-0.03em] text-[#121212] sm:text-[1.5rem]"
-          style={{ ...bricolage, animationDelay: "220ms" }}
+          className="gouti-instructions-item mt-2 text-[1.35rem] leading-snug tracking-[-0.03em] text-[#121212] sm:text-[1.5rem]"
+          style={{
+            ...headlineFont,
+            fontWeight: headlineWeight,
+            animationDelay: "220ms",
+          }}
         >
-          Alright, let&apos;s figure you out.
+          {brand
+            ? "Alright, let’s figure out where you start."
+            : "Alright, let\u2019s figure you out."}
         </p>
 
-        <p
-          className="gouti-instructions-item mt-6 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
-          style={{ ...dmSans, animationDelay: "320ms" }}
-        >
-          but without you, I can&apos;t help you, and without me, you
-          can&apos;t start. that&apos;s why you haven&apos;t.
-        </p>
-        <p
-          className="gouti-instructions-item mt-4 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
-          style={{ ...dmSans, animationDelay: "415ms" }}
-        >
-          so we&apos;re made for each other.. 🤝
-        </p>
-
-        <button
-          type="button"
-          onClick={handleStart}
-          className="gouti-instructions-item btn-brutal btn-brutal-primary mt-8 max-w-full px-8 py-3 text-sm font-semibold text-black"
-          style={{ ...bricolage, animationDelay: "520ms" }}
-        >
-          LET&apos;S FIGURE YOU OUT
-        </button>
+        {brand ? (
+          <>
+            <p
+              className="gouti-instructions-item mt-6 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
+              style={{ ...dmSans, animationDelay: "300ms" }}
+            >
+              I can&apos;t help you if I don&apos;t know you.
+            </p>
+            <p
+              className="gouti-instructions-item mt-3 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
+              style={{ ...dmSans, animationDelay: "360ms" }}
+            >
+              So, Here&apos;s the deal: you give me honest answers, and I&apos;ll
+              build the plan around them.
+            </p>
+            <ul
+              className="gouti-instructions-item mt-6 grid w-full gap-3"
+              style={{ ...dmSans, animationDelay: "440ms" }}
+            >
+              {[
+                "No right or wrong answers. Just be honest.",
+                "About 5 minutes is all it takes.",
+                "The more you share, the better your Blueprint gets.",
+              ].map((point) => (
+                <li
+                  key={point}
+                  className="flex items-start gap-3 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
+                >
+                  <span className="mt-0.5 shrink-0 text-[#888]" aria-hidden>
+                    ✦
+                  </span>
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+            <div
+              className="gouti-instructions-item mt-8"
+              style={{ animationDelay: "540ms" }}
+            >
+              <SoftCta
+                onClick={handleStart}
+                className="form2-intro-cta l2-soft-cta--lg"
+              >
+                Perfect, let&apos;s go →
+              </SoftCta>
+            </div>
+          </>
+        ) : (
+          <>
+            <p
+              className="gouti-instructions-item mt-6 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
+              style={{ ...dmSans, animationDelay: "320ms" }}
+            >
+              but without you, I can&apos;t help you, and without me, you
+              can&apos;t start. that&apos;s why you haven&apos;t.
+            </p>
+            <p
+              className="gouti-instructions-item mt-4 text-[15px] leading-relaxed text-[#5A5A5A] sm:text-base"
+              style={{ ...dmSans, animationDelay: "415ms" }}
+            >
+              so we&apos;re made for each other.. 🤝
+            </p>
+            <button
+              type="button"
+              onClick={handleStart}
+              className="gouti-instructions-item btn-brutal btn-brutal-primary mt-8 max-w-full px-8 py-3 text-sm font-semibold text-black"
+              style={{ ...bricolage, animationDelay: "520ms" }}
+            >
+              LET&apos;S FIGURE YOU OUT
+            </button>
+          </>
+        )}
       </div>
     </div>
   );
@@ -377,10 +455,14 @@ export default function BlueprintJourneyIntro({
   variant = "default",
 }: {
   onComplete: () => void;
-  variant?: "default" | "soft";
+  variant?: "default" | "soft" | "brand";
 }) {
   if (variant === "soft") {
     return <GoutiFormStart onComplete={onComplete} />;
+  }
+
+  if (variant === "brand") {
+    return <GoutiFormStart onComplete={onComplete} brand />;
   }
 
   return <DefaultJourneyIntro onComplete={onComplete} />;

@@ -184,13 +184,8 @@ const STATUS_MESSAGES = [
   },
 ] as const;
 
-function Step2ProgressMock({
-  soft,
-  active = false,
-}: {
-  soft?: boolean;
-  active?: boolean;
-}) {
+/** Same engine animation as live `/` — soft landing reuses this (no alternate UI). */
+function Step2ProgressMock({ active = false }: { active?: boolean }) {
   const [secondsLeft, setSecondsLeft] = useState(7);
   const [statusIndex, setStatusIndex] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -239,11 +234,7 @@ function Step2ProgressMock({
 
   const stamp = ready ? undefined : (
     <div
-      className={`flex h-[72px] w-[72px] rotate-[8deg] flex-col items-center justify-center bg-white sm:h-[80px] sm:w-[80px] ${
-        soft
-          ? "rounded-xl shadow-[0_12px_28px_rgba(0,0,0,0.12)]"
-          : "shadow-[4px_8px_18px_rgba(0,0,0,0.18)]"
-      }`}
+      className="flex h-[72px] w-[72px] rotate-[8deg] flex-col items-center justify-center bg-white shadow-[4px_8px_18px_rgba(0,0,0,0.18)] sm:h-[80px] sm:w-[80px]"
       style={{ fontFamily: "var(--font-garamond)" }}
       aria-hidden="true"
     >
@@ -260,17 +251,7 @@ function Step2ProgressMock({
   );
 
   return (
-    <div className={`w-full ${soft ? "px-1 py-4 sm:px-2 sm:py-6" : "px-2 py-6 sm:px-4 sm:py-8"}`}>
-      {soft ? (
-        <div className="mb-5 flex items-center justify-between gap-3 rounded-xl bg-[#FFF8F0] px-3.5 py-2.5 sm:px-4">
-          <p className="text-[11px] font-semibold tracking-[0.08em] text-[#C47A12] sm:text-xs">
-            BLUEPRINT ENGINE
-          </p>
-          <p className="text-[11px] font-medium text-[#C47A12]/80 sm:text-xs">
-            {ready ? "Ready" : "Building…"}
-          </p>
-        </div>
-      ) : null}
+    <div className="w-full px-2 py-6 sm:px-4 sm:py-8">
       <ReportPreviewStack ready={ready} stamp={stamp} />
       <div
         className={`mt-5 text-center transition-opacity duration-300 ${
@@ -278,10 +259,8 @@ function Step2ProgressMock({
         }`}
       >
         <p
-          className={`text-base text-black sm:text-lg ${
-            soft ? "font-semibold tracking-[-0.02em]" : ""
-          }`}
-          style={soft ? undefined : { fontFamily: "var(--font-garamond)" }}
+          className="text-base text-black sm:text-lg"
+          style={{ fontFamily: "var(--font-garamond)" }}
         >
           {current.title}
         </p>
@@ -583,11 +562,11 @@ export default function HowItWorks({
               <div
                 className={
                   soft
-                    ? "mt-7 border-t border-black/[0.05] px-4 pb-6 sm:mt-9 sm:px-8 sm:pb-8 lg:px-10"
+                    ? "mt-7 border-t border-black/[0.05] px-2 pb-2 sm:mt-9 sm:px-4 sm:pb-4"
                     : "mt-6 border-t border-black/10 px-2 pb-2 sm:mt-8 sm:px-4 sm:pb-4"
                 }
               >
-                <Step2ProgressMock soft={soft} active={step2Active} />
+                <Step2ProgressMock active={step2Active} />
               </div>
             </div>
           </Reveal>

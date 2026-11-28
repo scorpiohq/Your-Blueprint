@@ -1,5 +1,7 @@
 "use client";
 
+import "@/app/landing/landing-soft.css";
+import "@/app/landing2-flow.css";
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import BlueprintSearchIntro from "@/components/gouti/BlueprintSearchIntro";
@@ -20,6 +22,11 @@ function useCheckoutSubmissionId() {
   return searchParams.get("sid")?.trim() || undefined;
 }
 
+function useCraftSkipPayment() {
+  const searchParams = useSearchParams();
+  return searchParams.get("craft") === "1";
+}
+
 function ReportAnimationLayoutInner({
   children,
 }: {
@@ -27,6 +34,7 @@ function ReportAnimationLayoutInner({
 }) {
   const userName = useFormUserName();
   const checkoutSubmissionId = useCheckoutSubmissionId();
+  const skipPayment = useCraftSkipPayment();
 
   return (
     <JourneyEnter bg="#F7F7F7" className="min-h-screen">
@@ -34,6 +42,7 @@ function ReportAnimationLayoutInner({
       <ReportPageShell
         userName={userName}
         checkoutSubmissionId={checkoutSubmissionId}
+        skipPayment={skipPayment}
         showHeader={false}
         showIntro={false}
         showReviews={false}

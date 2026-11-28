@@ -1,0 +1,243 @@
+/* /report-page — Marc Lou–style gift layout, our brand */
+
+.rp-gift {
+  --rp-cream: #faf7f0;
+  --rp-panel: #ffe8a3;
+  --rp-ink: #1a1a1a;
+  --rp-muted: #5c5c5c;
+  min-height: 100svh;
+  background: var(--rp-cream);
+  color: var(--rp-ink);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+}
+
+.rp-gift__frame {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: 0 0 6.5rem;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__frame {
+    width: min(1120px, calc(100% - 2rem));
+    padding: 1.25rem 0 2.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-areas:
+      "top top"
+      "stage copy";
+    column-gap: 1.75rem;
+    row-gap: 1.15rem;
+  }
+}
+
+/* Mobile: yellow wraps header + report with curved bottom */
+.rp-gift__band {
+  background: var(--rp-panel);
+  border-radius: 0 0 2.25rem 2.25rem;
+  padding-bottom: 1.85rem;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__band {
+    display: contents;
+  }
+}
+
+.rp-gift__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem 0.35rem;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__top {
+    grid-area: top;
+    padding: 0.25rem 0.5rem;
+  }
+}
+
+.rp-gift__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.rp-gift__mark {
+  display: block;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.4rem;
+}
+
+.rp-gift__logo {
+  display: none;
+  height: 1.35rem;
+  width: auto;
+}
+
+@media (min-width: 480px) {
+  .rp-gift__logo {
+    display: block;
+  }
+}
+
+.rp-gift__social {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--rp-ink);
+  text-decoration: none;
+  letter-spacing: -0.01em;
+}
+
+.rp-gift__social:hover {
+  opacity: 0.75;
+}
+
+.rp-gift__social-arrow {
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+.rp-gift__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1rem 0.35rem;
+  min-height: 20rem;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__stage {
+    grid-area: stage;
+    background: var(--rp-panel);
+    border-radius: 1.35rem;
+    padding: 2.25rem 1.25rem 2.5rem;
+    min-height: 34rem;
+  }
+}
+
+.rp-gift__pager.l2-flow__blueprint-wrap {
+  width: 100%;
+  max-width: 22rem;
+  margin: 0 auto;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__pager.l2-flow__blueprint-wrap {
+    max-width: 26rem;
+  }
+
+  .rp-gift__pager .l2-flow__blueprint-stack {
+    max-width: 18.5rem;
+  }
+}
+
+.rp-gift__pager .l2-flow__blueprint {
+  box-shadow:
+    0 22px 40px -20px rgba(0, 0, 0, 0.45),
+    0 8px 16px -12px rgba(0, 0, 0, 0.2);
+}
+
+.rp-gift__copy {
+  padding: 1.75rem 1.1rem 0.5rem;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__copy {
+    grid-area: copy;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 1.5rem 0.5rem 1.5rem 0.25rem;
+  }
+}
+
+.rp-gift__prose {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+  max-width: 34rem;
+}
+
+.rp-gift__prose p {
+  margin: 0;
+  font-size: clamp(1.05rem, 2.4vw, 1.2rem);
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  color: var(--rp-ink);
+}
+
+.rp-gift__prose strong {
+  font-weight: 700;
+}
+
+.rp-gift__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+}
+
+.rp-gift__actions--inline {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .rp-gift__actions--inline {
+    display: flex;
+  }
+}
+
+.rp-gift__cta.l2-soft-cta {
+  min-width: 0;
+  flex: 1 1 9.5rem;
+  border: 0.5px solid #1a1a1a;
+}
+
+.rp-gift__meta {
+  display: none;
+  margin: 0.85rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--rp-muted);
+}
+
+@media (min-width: 900px) {
+  .rp-gift__meta {
+    display: block;
+  }
+}
+
+/* Mobile sticky dual CTAs */
+.rp-gift__sticky {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 0.55rem;
+  padding: 0.75rem 0.85rem calc(0.75rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--rp-cream) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 0.5px solid rgba(26, 26, 26, 0.12);
+}
+
+@media (min-width: 900px) {
+  .rp-gift__sticky {
+    display: none;
+  }
+}
+
+.rp-gift__sticky .rp-gift__cta {
+  flex: 1 1 0;
+}

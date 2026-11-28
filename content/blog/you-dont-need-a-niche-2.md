@@ -2,8 +2,8 @@
 title: "How & Where to Start on Social Media"
 description: "Your Blueprint to Start your Social Media journey."
 date: "2026-08-22"
-image: "/blog/you-dont-need-a-niche.jpg"
-imageAlt: "An open notebook with one sentence written on a mostly blank page."
+image: "/Blogs/Blog-2.png"
+imageAlt: "How & Where to Start on Social Media cover"
 ---
 
 Most people who want to start on social media don't have a content problem.

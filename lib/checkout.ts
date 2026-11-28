@@ -1,13 +1,6 @@
 import { createBlueprintCheckout } from "@/lib/lemonsqueezy";
 import { getAppBaseUrl } from "@/lib/submissions";
 
-/** Stripe is off. Flip this when India export is approved. */
-const USE_STRIPE = false;
-
-export function paymentProvider() {
-  return USE_STRIPE ? "stripe" : "lemon";
-}
-
 export async function createCheckoutUrl({
   request,
   submissionId,
@@ -27,7 +20,7 @@ export async function createCheckoutUrl({
   const redirectUrl = isGoutiJourney
     ? `${appUrl}/progress?submission_id=${publicId}`
     : `${appUrl}/form/thank-you?submission_id=${publicId}`;
-  const receiptLinkUrl = `${appUrl}/report/${publicId}`;
+  const receiptLinkUrl = `${appUrl}/blueprint/${publicId}`;
 
   try {
     new URL(redirectUrl);

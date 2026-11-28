@@ -78,16 +78,6 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/gouti/gameplan",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/gouti/gameplan-waitlist",
-        destination: "/",
-        permanent: true,
-      },
-      {
         source: "/gouti/report-animation2",
         destination: "/building",
         permanent: true,
@@ -113,14 +103,54 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/blog",
-        destination: "/",
-        permanent: false,
+        source: "/landing2/blog",
+        destination: "/blog",
+        permanent: true,
       },
       {
-        source: "/blog/:slug",
+        source: "/landing2/blog/:slug",
+        destination: "/blog/:slug",
+        permanent: true,
+      },
+      {
+        source: "/landing2/policies",
+        destination: "/policies",
+        permanent: true,
+      },
+      {
+        source: "/landing2",
         destination: "/",
-        permanent: false,
+        permanent: true,
+      },
+      {
+        source: "/form2",
+        destination: "/form",
+        permanent: true,
+      },
+      {
+        source: "/form2/:path*",
+        destination: "/form/:path*",
+        permanent: true,
+      },
+      {
+        source: "/gouti/blueprint",
+        destination: "/blueprint",
+        permanent: true,
+      },
+      {
+        source: "/signin2",
+        destination: "/signin",
+        permanent: true,
+      },
+      {
+        source: "/report-export",
+        destination: "/blueprint-export",
+        permanent: true,
+      },
+      {
+        source: "/report-export/:path*",
+        destination: "/blueprint-export/:path*",
+        permanent: true,
       },
     ];
   },

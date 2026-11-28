@@ -1,14 +1,10 @@
 "use client";
 
-import BlueprintJourneyIntro, {
-  GoutiInstructionsStep,
-} from "@/components/BlueprintJourneyIntro";
+import BlueprintJourneyIntro from "@/components/BlueprintJourneyIntro";
 import CheckoutTransition from "@/components/CheckoutTransition";
-import FormHeader from "@/components/FormHeader";
-import CountrySelect, { matchListedCountry } from "@/components/CountrySelect";
-import { readFormDraft, writeFormDraft } from "@/lib/form-draft";
+import { matchListedCountry } from "@/components/CountrySelect";
 import { journeyFadeIn, journeyFadeTo } from "@/components/gouti/journeyFade";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 function getOptionLetter(index: number): string {
@@ -52,7 +48,7 @@ const questions = [
     id: "location",
     text: "Where are you currently based?",
     type: "location",
-    placeholder: "Select your country",
+    placeholder: "e.g. United States",
   },
   {
     id: "photo_or_avatar",
@@ -375,21 +371,22 @@ function OptionsList({
     return <div className="grid gap-1.5">{children}</div>;
   }
 
+  // Tall enough to feel like Q8 (~6 rows), then scroll the rest so OK stays visible.
   return (
     <div className="relative">
       <div
         ref={scrollerRef}
-        className="form-options-scroll max-h-[min(34vh,220px)] overscroll-contain sm:max-h-[min(36vh,236px)]"
+        className="form-options-scroll max-h-[min(52vh,360px)] overscroll-contain sm:max-h-[min(56vh,400px)]"
       >
         <div className="grid gap-1.5 pr-3">{children}</div>
       </div>
       {showBar ? (
         <div
-          className="pointer-events-none absolute right-0 top-0 h-full w-1.5 rounded-full bg-[#f3e6d4]"
+          className="pointer-events-none absolute right-0 top-0 h-full w-1 rounded-full bg-[#f6ebe0]"
           aria-hidden="true"
         >
           <div
-            className="absolute left-0 w-full rounded-full bg-[#ffa126]"
+            className="absolute left-0 w-full rounded-full bg-[#ffa126]/85"
             style={{ top: thumb.top, height: thumb.height }}
           />
         </div>
@@ -481,9 +478,7 @@ function buildGoutiSkipResponses(): FormResponses {
 
 function FormPageInner() {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
-  const isAdminStudio = pathname.startsWith("/admin");
   const isGoutiJourney = searchParams.get("journey") !== "default";
   const skipToLast =
     isGoutiJourney && searchParams.get("skip") === "1";
@@ -497,6 +492,11 @@ function FormPageInner() {
   const [showCheckoutTransition, setShowCheckoutTransition] = useState(false);
   const [stepVisible, setStepVisible] = useState(true);
   const [isNavigating, setIsNavigating] = useState(false);
+  /** Location Q: choose auto vs manual before the country field. */
+  const [locationMode, setLocationMode] = useState<"auto" | "manual" | null>(
+    null,
+  );
+  const [locationFetching, setLocationFetching] = useState(false);
 
   useEffect(() => {
     if (skipToLast) {
@@ -507,42 +507,20 @@ function FormPageInner() {
       return;
     }
 
-    if (!isAdminStudio) {
-      const draft = readFormDraft();
-      if (draft) {
-        const safeStep = Math.min(
-          Math.max(0, draft.step),
-          questions.length - 1,
-        );
-        setResponses(draft.responses as FormResponses);
-        setStep(safeStep);
-        setShowIntro(false);
-      }
-    }
+    // Fresh start every visit — no draft restore on /form.
+    setResponses({});
+    setStep(0);
+    setShowIntro(true);
     setReady(true);
-  }, [skipToLast, isAdminStudio]);
+  }, [skipToLast]);
 
+  // Reset location chooser whenever we leave / re-enter that step
   useEffect(() => {
-    if (!ready || skipToLast) return;
-    if (asTrimmedText(responses.location)) return;
-
-    let cancelled = false;
-    fetch("/api/visitor-geo")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { countryName?: string } | null) => {
-        if (cancelled) return;
-        const country = matchListedCountry(data?.countryName ?? "");
-        if (!country) return;
-        setResponses((prev) =>
-          asTrimmedText(prev.location) ? prev : { ...prev, location: country },
-        );
-      })
-      .catch(() => {});
-
-    return () => {
-      cancelled = true;
-    };
-  }, [ready, skipToLast, responses.location]);
+    if (questions[step]?.id !== "location") {
+      setLocationMode(null);
+      setLocationFetching(false);
+    }
+  }, [step]);
 
   useEffect(() => {
     if (searchParams.get("journey") !== "gouti") return;
@@ -557,10 +535,7 @@ function FormPageInner() {
     journeyFadeIn(280);
   }, [ready]);
 
-  useEffect(() => {
-    if (!ready || showIntro || isAdminStudio) return;
-    writeFormDraft({ step, responses });
-  }, [ready, showIntro, step, responses, isAdminStudio]);
+  // Design sandbox: do not persist answers / step to localStorage.
 
   useEffect(() => {
     if (!showIntro) {
@@ -570,12 +545,47 @@ function FormPageInner() {
 
   const current = questions[step];
   const isLast = step === questions.length - 1;
+  /** Real questions only (skip merged instructions page at index 0). */
+  const totalQuestions = questions.length - 1;
+  const progressPct = Math.min(
+    100,
+    Math.max(0, (Math.max(step, 1) / totalQuestions) * 100),
+  );
+  // Short lists (≤6, like Q8): show all. Longer (Q9–11): same cards, scroll so OK stays put.
   const optionCount = current.options?.length ?? 0;
-  const scrollOptions = optionCount > 5;
-  const canContinue = hasAnswerForStep(current, responses);
+  const scrollOptions = optionCount > 6;
+  // Design sandbox: answers optional so we can skip freely while crafting.
+  const answersRequired = false;
+  const canContinue = answersRequired
+    ? hasAnswerForStep(current, responses)
+    : true;
 
   function setAnswer(value: FormAnswer) {
     setResponses({ ...responses, [current.id]: value });
+  }
+
+  function chooseLocationAuto() {
+    setLocationMode("auto");
+    setLocationFetching(true);
+    fetch("/api/visitor-geo")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { countryName?: string } | null) => {
+        const raw = (data?.countryName ?? "").trim();
+        const country = matchListedCountry(raw) || raw;
+        setResponses((prev) => ({ ...prev, location: country }));
+        // If we couldn't detect anything, let them type instead
+        if (!country) setLocationMode("manual");
+      })
+      .catch(() => {
+        setResponses((prev) => ({ ...prev, location: "" }));
+        setLocationMode("manual");
+      })
+      .finally(() => setLocationFetching(false));
+  }
+
+  function chooseLocationManual() {
+    setLocationMode("manual");
+    setResponses((prev) => ({ ...prev, location: "" }));
   }
 
   function toggleMulti(option: string) {
@@ -619,6 +629,12 @@ function FormPageInner() {
   }
 
   function goBack() {
+    // First real question → return to the combined intro (skip instructions page)
+    if (step <= 1) {
+      setFormVisible(false);
+      setShowIntro(true);
+      return;
+    }
     navigateTo(step - 1, "back");
   }
 
@@ -649,11 +665,11 @@ function FormPageInner() {
     setSubmitting(true);
 
     // Animation-only skip: no Supabase / checkout.
-    if (skipToLast || isAdminStudio) {
+    if (skipToLast) {
       setFormVisible(false);
       const name = String(responses.name ?? "").trim() || "friend";
       journeyFadeTo(
-        `${isAdminStudio ? "/admin/building" : "/building"}?n=${encodeURIComponent(name)}`,
+        `/building?n=${encodeURIComponent(name)}`,
         router,
         { durationMs: 480 },
       );
@@ -707,8 +723,9 @@ function FormPageInner() {
         }
         const name = String(responses.name ?? "").trim() || "friend";
         setFormVisible(false);
+        // craft=1 → unlock skips payment (dev / CRAFT_SKIP_PAYMENT) for Stage 3 trials.
         journeyFadeTo(
-          `/building?n=${encodeURIComponent(name)}&sid=${encodeURIComponent(result.submissionId)}`,
+          `/building?n=${encodeURIComponent(name)}&sid=${encodeURIComponent(result.submissionId)}&craft=1`,
           router,
           { durationMs: 480 },
         );
@@ -742,16 +759,16 @@ function FormPageInner() {
   if (showIntro) {
     return (
       <BlueprintJourneyIntro
-        variant={isGoutiJourney ? "soft" : "default"}
+        variant={isGoutiJourney ? "brand" : "default"}
         onComplete={() => {
+          // Combined intro already includes the old “Before We Start” points —
+          // skip that second page and land on the first real question.
+          setStep(1);
           setShowIntro(false);
         }}
       />
     );
   }
-
-  const goutiInstructions =
-    isGoutiJourney && current.type === "intro";
 
   return (
     <div
@@ -759,16 +776,20 @@ function FormPageInner() {
       style={{ opacity: formVisible ? 1 : 0 }}
     >
       {showCheckoutTransition && <CheckoutTransition />}
-      {goutiInstructions ? (
-        <GoutiInstructionsStep
-          title={current.text}
-          points={current.options ?? []}
-          onStart={goNext}
-          disabled={!canContinue || submitting || isNavigating}
+
+      <div
+        className="form2-progress"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(progressPct)}
+        aria-label="Form progress"
+      >
+        <div
+          className="form2-progress__fill"
+          style={{ width: `${progressPct}%` }}
         />
-      ) : (
-        <>
-      <FormHeader />
+      </div>
 
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 pb-10 pt-6 sm:px-8 sm:pb-12 lg:max-w-4xl xl:max-w-5xl">
         <div
@@ -783,29 +804,25 @@ function FormPageInner() {
         >
           <div className="flex flex-col">
             {current.type === "intro" ? (
-              <span className="form-step-item form-step-item-1 mb-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CFCFCF] bg-white text-sm font-medium text-[#6B6B6B]">
+              <span className="form-step-item form-step-item-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#CFCFCF] bg-white text-sm font-medium text-[#6B6B6B]">
                 ⓘ
               </span>
             ) : (
-              <div className="form-step-item form-step-item-1 mb-3 flex items-center gap-1.5">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#FFA126] text-sm font-medium text-white">
+              <div className="form-step-item form-step-heading">
+                <span className="form-step-number flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#FFA126] text-sm font-medium text-white">
                   {step}
                 </span>
-                <span
-                  className="text-xl font-medium leading-none text-black sm:text-2xl"
-                  aria-hidden="true"
-                >
-                  /
-                </span>
-                <span className="flex h-7 min-w-7 shrink-0 items-center justify-center rounded-md bg-[#FFA126] px-1.5 text-sm font-medium text-white">
-                  {questions.length - 1}
-                </span>
+                <h1 className="form-question text-lg font-medium leading-snug text-black sm:text-xl lg:text-[1.35rem] xl:text-[1.45rem]">
+                  {current.text}
+                </h1>
               </div>
             )}
 
-            <h1 className="form-step-item form-step-item-2 form-question text-lg leading-snug text-black sm:text-xl lg:text-[1.35rem] lg:whitespace-nowrap xl:text-[1.45rem]">
-              {current.text}
-            </h1>
+            {current.type === "intro" ? (
+              <h1 className="form-step-item form-step-item-2 form-question text-lg font-medium leading-snug text-black sm:text-xl lg:text-[1.35rem] xl:text-[1.45rem]">
+                {current.text}
+              </h1>
+            ) : null}
 
             {(current.type === "text" ||
               current.type === "number" ||
@@ -859,16 +876,45 @@ function FormPageInner() {
               />
             )}
 
-            {current.type === "location" && (
-              <CountrySelect
-                value={
-                  typeof responses[current.id] === "string"
-                    ? (responses[current.id] as string)
-                    : ""
-                }
-                onChange={setAnswer}
-                placeholder="Select your country"
-              />
+            {current.type === "location" && locationMode === null && (
+              <OptionsList>
+                <ChoiceOption
+                  label="Auto detect"
+                  letter="A"
+                  selected={false}
+                  onClick={chooseLocationAuto}
+                />
+                <ChoiceOption
+                  label="Enter it myself"
+                  letter="B"
+                  selected={false}
+                  onClick={chooseLocationManual}
+                />
+              </OptionsList>
+            )}
+
+            {current.type === "location" && locationMode !== null && (
+              <>
+                {locationFetching ? (
+                  <p className="form-placeholder-text text-sm text-[#999]">
+                    Detecting your location…
+                  </p>
+                ) : (
+                  <input
+                    type="text"
+                    value={
+                      typeof responses[current.id] === "string"
+                        ? (responses[current.id] as string)
+                        : ""
+                    }
+                    onChange={(e) => setAnswer(e.target.value)}
+                    readOnly={locationMode === "auto"}
+                    placeholder="Type your answer here..."
+                    className="form-option-text w-full border-0 border-b border-[#FFA126] bg-transparent py-2 text-xl text-black outline-none transition-[border-color] duration-500 placeholder:font-light placeholder:text-[#FFD4A8] focus:border-[#FF8C00] sm:text-2xl"
+                    autoFocus={locationMode === "manual"}
+                  />
+                )}
+              </>
             )}
 
             {current.type === "long_text" && (
@@ -959,40 +1005,40 @@ function FormPageInner() {
             )}
             </div>
 
+            {/* Back + OK on every question, including location chooser */}
             <div className="form-step-item form-step-item-5 relative z-0 mt-5 flex items-center gap-3">
-            {step > 0 && (
               <button
                 type="button"
                 onClick={goBack}
-                disabled={isNavigating || submitting}
+                disabled={isNavigating || submitting || locationFetching}
                 className="form-action-btn rounded-md bg-[#FFA126] px-8 py-3 text-base font-medium text-white disabled:opacity-60"
                 aria-label="Go back"
               >
                 ‹
               </button>
-            )}
-            <button
-              type="button"
-              onClick={goNext}
-              disabled={!canContinue || submitting || isNavigating}
-              className="form-action-btn rounded-md bg-[#FFA126] px-8 py-3 text-base font-medium text-white disabled:opacity-60"
-            >
-              {isLast
-                ? submitting
-                  ? isGoutiJourney
-                    ? "Preparing..."
-                    : "Redirecting..."
-                  : "Submit"
-                : current.id === "instructions"
-                  ? "START"
+              <button
+                type="button"
+                onClick={goNext}
+                disabled={
+                  !canContinue ||
+                  submitting ||
+                  isNavigating ||
+                  locationFetching
+                }
+                className="form-action-btn rounded-md bg-[#FFA126] px-8 py-3 text-base font-medium text-white disabled:opacity-60"
+              >
+                {isLast
+                  ? submitting
+                    ? isGoutiJourney
+                      ? "Preparing..."
+                      : "Redirecting..."
+                    : "Submit"
                   : "OK"}
-            </button>
-          </div>
+              </button>
+            </div>
           </div>
         </div>
       </main>
-        </>
-      )}
     </div>
   );
 }

@@ -120,7 +120,7 @@ body {
 }
 
 /* Puppeteer export — full-size report at 1:1 (no screen scale transform) */
-.report-export-mode {
+.blueprint-export-mode {
   width: 2214px;
   height: 3365px;
   margin: 0;
@@ -128,7 +128,7 @@ body {
   background: #ffffff;
 }
 
-.report-export-mode .report-page-main {
+.blueprint-export-mode .report-page-main {
   min-height: 0 !important;
   overflow: visible !important;
   padding: 0 !important;
@@ -136,14 +136,14 @@ body {
   background: #ffffff !important;
 }
 
-.report-export-mode .report-viewport {
+.blueprint-export-mode .report-viewport {
   width: 2214px !important;
   height: 3365px !important;
   margin: 0 !important;
   overflow: visible !important;
 }
 
-.report-export-mode article {
+.blueprint-export-mode article {
   transform: none !important;
   scale: 1 !important;
   width: 2214px !important;
@@ -151,7 +151,7 @@ body {
   background: #ffffff !important;
 }
 
-.report-export-mode #report-pdf-source {
+.blueprint-export-mode #report-pdf-source {
   position: relative !important;
   left: 0 !important;
   top: 0 !important;
@@ -160,7 +160,7 @@ body {
   border-radius: 0 !important;
 }
 
-.report-export-mode #report-pdf-source img {
+.blueprint-export-mode #report-pdf-source img {
   image-rendering: auto;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
@@ -180,6 +180,36 @@ body {
 .report-print-page {
   overflow-x: hidden;
   background: #fff;
+}
+
+/* Save-PDF tab: full 2356px canvas must not clip on narrow viewports */
+html:has(.blueprint-export-capture) #next-logo,
+html:has(.blueprint-export-capture) [data-nextjs-dev-tools-button],
+html:has(.blueprint-export-capture) [data-next-mark],
+html:has(.blueprint-export-capture) [data-nextjs-toast] {
+  display: none !important;
+  visibility: hidden !important;
+}
+
+html:has(.blueprint-export-capture),
+html:has(.blueprint-export-capture) body {
+  margin: 0 !important;
+  padding: 0 !important;
+  width: 2356px !important;
+  min-width: 2356px !important;
+  height: 3525px !important;
+  overflow: hidden !important;
+  background: #f4f0ef !important;
+}
+
+.report-print-page:has(.blueprint-export-capture) {
+  overflow: visible;
+  width: 2356px;
+  min-width: 2356px;
+  height: 3525px;
+  margin: 0;
+  padding: 0;
+  background: #f4f0ef;
 }
 
 @media screen {
@@ -874,6 +904,27 @@ body {
   animation: progress-countdown-pop 0.28s ease;
 }
 
+/* Full-size delivery export — no preview zoom (print + Puppeteer capture) */
+.blueprint-export-capture {
+  width: 2356px;
+  height: 3525px;
+  margin: 0 auto;
+  overflow: visible;
+  background: #f4f0ef;
+}
+
+.blueprint-export-capture .report-page-main,
+.blueprint-export-capture .report-viewport,
+.blueprint-export-capture article,
+.blueprint-export-capture #report-pdf-source {
+  width: 2356px !important;
+  height: 3525px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  zoom: 1 !important;
+}
+
 .report-pdf-save {
   position: sticky;
   top: 0;
@@ -931,8 +982,8 @@ body {
 
   .report-print-sheet,
   .report-print-fit,
-  .report-export-mode,
-  .report-export-mode img {
+  .blueprint-export-mode,
+  .blueprint-export-mode img {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -961,7 +1012,7 @@ body {
     transform-origin: top left !important;
   }
 
-  .report-export-mode img {
+  .blueprint-export-mode img {
     image-rendering: auto;
   }
 

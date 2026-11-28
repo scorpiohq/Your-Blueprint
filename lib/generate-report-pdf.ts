@@ -5,28 +5,14 @@ import {
   extractRasterDataUrlFromSvgFile,
   resolveLocalAvatarSvgPath,
 } from "@/lib/avatar-export";
+import {
+  BLUEPRINT_EXPORT_HEIGHT,
+  BLUEPRINT_EXPORT_WIDTH,
+} from "@/lib/blueprint-export-dimensions";
 
-const CARD_WIDTH = 2214;
-const CARD_HEIGHT = 3365;
-/** A4 at 96 DPI */
-const A4_WIDTH_PX = 794;
-const A4_HEIGHT_PX = 1123;
-const PDF_SCALE = Math.min(A4_WIDTH_PX / CARD_WIDTH, A4_HEIGHT_PX / CARD_HEIGHT);
-const PDF_RENDER_DPR = 2;
-
-function getCenteredMargins() {
-  const contentWidth = CARD_WIDTH * PDF_SCALE;
-  const contentHeight = CARD_HEIGHT * PDF_SCALE;
-  const marginX = Math.max(0, (A4_WIDTH_PX - contentWidth) / 2);
-  const marginY = Math.max(0, (A4_HEIGHT_PX - contentHeight) / 2);
-
-  return {
-    top: `${marginY}px`,
-    right: `${marginX}px`,
-    bottom: `${marginY}px`,
-    left: `${marginX}px`,
-  };
-}
+const CARD_WIDTH = BLUEPRINT_EXPORT_WIDTH;
+const CARD_HEIGHT = BLUEPRINT_EXPORT_HEIGHT;
+const CAPTURE_BG = "#f4f0ef";
 
 function getAppBaseUrl() {
   return process.env.NEXT_PUBLIC_APP_URL ?? "http://127.0.0.1:3000";
@@ -114,6 +100,42 @@ async function waitForReportAssets(page: Page, baseUrl: string) {
 }
 
 /** Swap SVG avatar wrapper for embedded high-res PNG — export only, no template edits */
+/** Next.js dev-only badge (`#next-logo`) must not appear in customer PDFs. */
+async function stripDevOverlays(page: Page) {
+  await page.addStyleTag({
+    content: `
+      #next-logo,
+      [data-nextjs-dev-tools-button],
+      [data-next-mark],
+      [data-nextjs-toast],
+      .nextjs-toast {
+        display: none !important;
+        visibility: hidden !important;
+      }
+    `,
+  });
+
+  await page.evaluate(() => {
+    for (const selector of [
+      "#next-logo",
+      "[data-nextjs-dev-tools-button]",
+      "[data-nextjs-toast]",
+      ".nextjs-toast",
+    ]) {
+      document.querySelectorAll(selector).forEach((node) => node.remove());
+    }
+
+    for (const child of [...document.body.children]) {
+      if (
+        child instanceof HTMLElement &&
+        !child.classList.contains("report-print-page")
+      ) {
+        child.remove();
+      }
+    }
+  });
+}
+
 async function injectHighResProfileAvatar(page: Page, baseUrl: string) {
   const profileSrc = await page.evaluate(() => {
     const profileImg = Array.from(
@@ -174,6 +196,7 @@ export async function generateReportPdf(
 ) {
   const baseUrl = (appBaseUrl || getAppBaseUrl()).replace(/\/$/, "");
   const exportUrl = new URL(exportPath, `${baseUrl}/`);
+  exportUrl.searchParams.set("capture", "1");
   exportUrl.searchParams.set("origin", baseUrl);
   const targetUrl = exportUrl.toString();
 
@@ -184,23 +207,49 @@ export async function generateReportPdf(
     await page.setViewport({
       width: CARD_WIDTH,
       height: CARD_HEIGHT,
-      deviceScaleFactor: PDF_RENDER_DPR,
+      deviceScaleFactor: 1,
     });
+    await page.emulateMediaType("screen");
 
     await page.goto(targetUrl, {
-      waitUntil: "load",
-      timeout: 45_000,
+      waitUntil: "networkidle0",
+      timeout: 60_000,
     });
 
     await waitForReportAssets(page, baseUrl);
     await injectHighResProfileAvatar(page, baseUrl);
+    await stripDevOverlays(page);
 
+    await page.evaluate(
+      (w, h, bg) => {
+        const html = document.documentElement;
+        const body = document.body;
+        html.style.margin = "0";
+        html.style.padding = "0";
+        html.style.width = `${w}px`;
+        html.style.height = `${h}px`;
+        html.style.overflow = "hidden";
+        html.style.background = bg;
+        body.style.margin = "0";
+        body.style.padding = "0";
+        body.style.width = `${w}px`;
+        body.style.height = `${h}px`;
+        body.style.overflow = "hidden";
+        body.style.background = bg;
+      },
+      CARD_WIDTH,
+      CARD_HEIGHT,
+      CAPTURE_BG,
+    );
+
+    // One PDF page at export pixel size — no A4 downscale (avoids edge crop).
     return await page.pdf({
-      format: "a4",
+      width: `${CARD_WIDTH}px`,
+      height: `${CARD_HEIGHT}px`,
       printBackground: true,
-      margin: getCenteredMargins(),
+      margin: { top: 0, right: 0, bottom: 0, left: 0 },
       preferCSSPageSize: false,
-      scale: PDF_SCALE,
+      scale: 1,
     });
   } finally {
     await browser.close();

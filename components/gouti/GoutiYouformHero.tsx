@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 
 function SparkleIcon({ className = "" }: { className?: string }) {
@@ -70,15 +71,33 @@ function FlowerIcon({ className = "" }: { className?: string }) {
 }
 
 /**
- * Youform / Stanley-inspired hero for /gouti/landing only.
+ * Youform / Stanley-inspired hero for the live landing + soft /landing variant.
  */
 export default function GoutiYouformHero({
   ctaHref,
   blueprintsBuilt = 127,
+  primaryCta,
+  secondaryCta,
+  headline,
+  showInlineReview = true,
+  showBlueprintPeek = true,
+  socialProof,
 }: {
   ctaHref: string;
   /** Live count — grows as people pay (same signal as pricing spots). */
   blueprintsBuilt?: number;
+  /** Optional custom primary CTA (e.g. Drawably). */
+  primaryCta?: ReactNode;
+  /** Optional custom CTA under the peek preview. */
+  secondaryCta?: ReactNode;
+  /** Optional custom hero headline (defaults to live homepage copy). */
+  headline?: ReactNode;
+  /** @creatorandy review strip under the secondary CTA (live `/` keeps this). */
+  showInlineReview?: boolean;
+  /** Sample Blueprint browser frame (live `/` keeps this; /landing can hide). */
+  showBlueprintPeek?: boolean;
+  /** Override social-proof line under the primary CTA. */
+  socialProof?: ReactNode;
 }) {
   const peopleCount = Math.max(0, Math.floor(blueprintsBuilt));
 
@@ -93,21 +112,25 @@ export default function GoutiYouformHero({
 
       <div className="relative mx-auto w-full max-w-[1100px] px-3.5 pt-12 sm:px-8 sm:pt-14 md:pt-16">
         <div className="mx-auto flex w-full max-w-[980px] flex-col items-center text-center">
-          <p className="mb-3.5 text-[10px] font-semibold tracking-[0.14em] text-[#3D5A45] sm:mb-5 sm:text-[12px] sm:tracking-[0.16em]">
+          <p className="yf-hero__eyebrow mb-3.5 text-[10px] font-semibold tracking-[0.14em] text-[#3D5A45] sm:mb-5 sm:text-[12px] sm:tracking-[0.16em]">
             • YOUR PERSONALIZED BLUEPRINT
           </p>
 
           <h1 className="yf-hero__title m-0">
-            <span className="yf-hero__title-line block whitespace-nowrap">
-              You want to Start on Social Media,
-            </span>
-            <span className="yf-hero__title-line mt-[0.06em] block whitespace-nowrap">
-              But you don&apos;t know{" "}
-              <span className="yf-hero__how-to relative inline-block italic">
-                how to...
-                <span className="yf-hero__how-to-mark" aria-hidden />
-              </span>
-            </span>
+            {headline ?? (
+              <>
+                <span className="yf-hero__title-line block whitespace-nowrap">
+                  You want to Start on Social Media,
+                </span>
+                <span className="yf-hero__title-line mt-[0.06em] block whitespace-nowrap">
+                  But you don&apos;t know{" "}
+                  <span className="yf-hero__how-to relative inline-block italic">
+                    how to...
+                    <span className="yf-hero__how-to-mark" aria-hidden />
+                  </span>
+                </span>
+              </>
+            )}
           </h1>
 
           <p className="yf-hero__sub mt-5 max-w-[34rem] text-[15px] leading-[1.65] text-[#6B6B6B] text-balance sm:mt-6 sm:text-[17px] sm:leading-[1.7]">
@@ -115,93 +138,111 @@ export default function GoutiYouformHero({
             Blueprint that tells you exactly where to start.
           </p>
 
-          <div className="mt-7 flex w-full flex-col items-center gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:justify-center sm:gap-3">
-            <Link
-              href={ctaHref}
-              className="btn-brutal btn-brutal-primary inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
-            >
-              Build my Blueprint →
-            </Link>
+          <div className="yf-hero__cta-row mt-7 flex w-full flex-col items-center gap-3 sm:mt-8 sm:w-auto sm:flex-row sm:justify-center sm:gap-3">
+            {primaryCta ?? (
+              <Link
+                href={ctaHref}
+                className="btn-brutal btn-brutal-primary inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
+              >
+                Build my Blueprint →
+              </Link>
+            )}
           </div>
 
           <p
-            className="mt-5 text-[14px] text-[#5A5A5A] sm:mt-5 sm:text-[15px]"
+            className="yf-hero__social mt-5 text-[14px] text-[#5A5A5A] sm:mt-5 sm:text-[15px]"
             style={{ fontFamily: "var(--font-dm-sans), system-ui, sans-serif" }}
           >
-            {peopleCount.toLocaleString("en-US")} people already built their
-            Blueprint.
+            {socialProof ?? (
+              <>
+                {peopleCount.toLocaleString("en-US")} people already built their
+                Blueprint.
+              </>
+            )}
           </p>
         </div>
 
-        <div className="yf-hero__preview-wrap relative mx-auto mt-10 w-full max-w-[920px] px-0 sm:mt-12 sm:px-2 md:max-w-[980px]">
-          <p className="mb-4 flex items-center justify-center gap-2 text-[14px] text-[#5A5A5A] sm:mb-5 sm:gap-2.5 sm:text-[15px]">
-            <span style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}>
-              A real Blueprint. Go ahead, peek.
-            </span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/arrow.svg"
-              alt=""
-              width={24}
-              height={30}
-              className="h-7 w-auto shrink-0 -rotate-180 text-[#5A5A5A] sm:h-8"
-              aria-hidden
-            />
-          </p>
-
-          <div className="yf-hero__preview relative overflow-hidden rounded-[18px] border border-[#E8E8E8] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.1),0_8px_20px_rgba(0,0,0,0.04)]">
-            <div className="flex items-center gap-2 border-b border-[#ECECEC] bg-white px-3.5 py-2.5 sm:px-4">
-              <span className="flex shrink-0 items-center gap-1.5" aria-hidden>
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
+        {showBlueprintPeek ? (
+          <div className="yf-hero__preview-wrap relative mx-auto mt-10 w-full max-w-[920px] px-0 sm:mt-12 sm:px-2 md:max-w-[980px]">
+            <p className="mb-4 flex items-center justify-center gap-2 text-[14px] text-[#5A5A5A] sm:mb-5 sm:gap-2.5 sm:text-[15px]">
+              <span
+                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+              >
+                A real Blueprint. Go ahead, peek.
               </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/arrow.svg"
+                alt=""
+                width={24}
+                height={30}
+                className="h-7 w-auto shrink-0 -rotate-180 text-[#5A5A5A] sm:h-8"
+                aria-hidden
+              />
+            </p>
+
+            <div className="yf-hero__preview relative overflow-hidden rounded-[18px] border border-[#E8E8E8] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.1),0_8px_20px_rgba(0,0,0,0.04)]">
+              <div className="flex items-center gap-2 border-b border-[#ECECEC] bg-white px-3.5 py-2.5 sm:px-4">
+                <span className="flex shrink-0 items-center gap-1.5" aria-hidden>
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#E8E8E8]" />
+                </span>
+              </div>
+
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/landing-report-peek-880.webp"
+                srcSet="/landing-report-peek-880.webp 880w, /landing-report-peek-1280.webp 1280w, /landing-report-peek.webp 2214w"
+                sizes="(min-width: 768px) 920px, calc(100vw - 28px)"
+                alt="Sample Blueprint for Marcus Webb"
+                width={2214}
+                height={3365}
+                fetchPriority="high"
+                className="block h-auto w-full"
+              />
             </div>
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/landing-report-peek-880.webp"
-              srcSet="/landing-report-peek-880.webp 880w, /landing-report-peek-1280.webp 1280w, /landing-report-peek.webp 2214w"
-              sizes="(min-width: 768px) 920px, calc(100vw - 28px)"
-              alt="Sample Blueprint for Marcus Webb"
-              width={2214}
-              height={3365}
-              fetchPriority="high"
-              className="block h-auto w-full"
-            />
+            <div className="mx-auto mt-6 max-w-[28rem] text-center sm:mt-7">
+              <p
+                className="text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
+                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+              >
+                Every detail here is built for Marcus, from his own answers.
+              </p>
+              <p
+                className="mt-1.5 text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
+                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+              >
+                Yours will be built the same way. From yours.
+              </p>
+
+              {secondaryCta ?? (
+                <Link
+                  href={ctaHref}
+                  className="btn-brutal btn-brutal-primary mt-6 inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:mt-7 sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
+                >
+                  Let&apos;s Build Your Blueprint →
+                </Link>
+              )}
+            </div>
+
+            {showInlineReview ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src="/inline-review.webp"
+                alt="Review from @creatorandy"
+                width={453}
+                height={146}
+                className="mx-auto mt-10 h-auto w-full max-w-[720px] sm:mt-12"
+              />
+            ) : null}
           </div>
-
-          <div className="mx-auto mt-6 max-w-[28rem] text-center sm:mt-7">
-            <p
-              className="text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
-              style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
-            >
-              Every detail here is built for Marcus, from his own answers.
-            </p>
-            <p
-              className="mt-1.5 text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
-              style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
-            >
-              Yours will be built the same way. From yours.
-            </p>
-
-            <Link
-              href={ctaHref}
-              className="btn-brutal btn-brutal-primary mt-6 inline-flex min-h-[52px] min-w-[240px] items-center justify-center px-8 py-3.5 text-sm font-bold uppercase tracking-wide text-black sm:mt-7 sm:min-h-[56px] sm:min-w-[280px] sm:px-10 sm:text-base"
-            >
-              Let&apos;s Build Your Blueprint →
-            </Link>
+        ) : secondaryCta ? (
+          <div className="mx-auto mt-8 flex justify-center sm:mt-10">
+            {secondaryCta}
           </div>
-
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/inline-review.webp"
-            alt="Review from @creatorandy"
-            width={453}
-            height={146}
-            className="mx-auto mt-10 h-auto w-full max-w-[720px] sm:mt-12"
-          />
-        </div>
+        ) : null}
       </div>
     </section>
   );

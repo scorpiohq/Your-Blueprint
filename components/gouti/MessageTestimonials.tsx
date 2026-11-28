@@ -35,7 +35,13 @@ function ReviewCard({
   );
 }
 
-function CtaCard({ ctaHref }: { ctaHref: string }) {
+function CtaCard({
+  ctaHref,
+  cta,
+}: {
+  ctaHref: string;
+  cta?: ReactNode;
+}) {
   return (
     <article className={cardShell}>
       <div className="flex flex-1 flex-col items-center justify-center">
@@ -43,12 +49,14 @@ function CtaCard({ ctaHref }: { ctaHref: string }) {
           Your Turn to Start!
         </p>
 
-        <Link
-          href={ctaHref}
-          className="btn-brutal btn-brutal-primary mt-8 inline-flex w-full items-center justify-center px-5 py-3.5 text-sm font-bold tracking-wide text-black"
-        >
-          Let&apos;s Start →
-        </Link>
+        {cta ?? (
+          <Link
+            href={ctaHref}
+            className="btn-brutal btn-brutal-primary mt-8 inline-flex w-full items-center justify-center px-5 py-3.5 text-sm font-bold tracking-wide text-black"
+          >
+            Let&apos;s Start →
+          </Link>
+        )}
 
         <p className="reviews-cta-sub mt-5 max-w-[18rem] text-center text-[14px] leading-snug text-[#8A8A8A] sm:text-[15px]">
           Yours could be the next review here.
@@ -87,8 +95,11 @@ function NavButton({
  */
 export default function MessageTestimonials({
   ctaHref = "/#pricing",
+  cta,
 }: {
   ctaHref?: string;
+  /** Optional custom CTA on the last slide (e.g. Drawably). */
+  cta?: ReactNode;
 }) {
   const [index, setIndex] = useState(0);
   const touchStartX = useRef<number | null>(null);
@@ -165,7 +176,7 @@ export default function MessageTestimonials({
                 company={active.company}
               />
             ) : (
-              <CtaCard ctaHref={ctaHref} />
+              <CtaCard ctaHref={ctaHref} cta={cta} />
             )}
           </div>
 
