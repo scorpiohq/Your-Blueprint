@@ -62,8 +62,36 @@ export function journeyFadeThen(
   coverThen(next, durationMs);
 }
 
+/** Same-path `#section` links — scroll only (never leave the white cover stuck). */
+function sameDocumentHashId(href: string): string | null {
+  try {
+    const url = new URL(href, window.location.href);
+    if (url.origin !== window.location.origin) return null;
+    const current = window.location.pathname.replace(/\/$/, "") || "/";
+    const next = url.pathname.replace(/\/$/, "") || "/";
+    if (current !== next) return null;
+    if (!url.hash || url.hash === "#") return null;
+    return decodeURIComponent(url.hash.slice(1));
+  } catch {
+    return null;
+  }
+}
+
+function scrollToHashId(id: string) {
+  const nextHash = `#${id}`;
+  if (window.location.hash !== nextHash) {
+    window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${nextHash}`);
+    window.dispatchEvent(new Event("hashchange"));
+  }
+  const el = document.getElementById(id);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
 /**
  * Fade to white, then navigate. Call `journeyFadeIn()` on the destination.
+ * Same-page hash links skip the fade and just scroll.
  */
 export function journeyFadeTo(
   href: string,
@@ -80,9 +108,18 @@ export function journeyFadeTo(
     return;
   }
 
+  const hashId = sameDocumentHashId(href);
+  if (hashId !== null) {
+    // Clear a stuck cover from an earlier bad hash navigation, then scroll.
+    journeyFadeIn(0);
+    scrollToHashId(hashId);
+    return;
+  }
+
   const prefersReduced =
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const durationMs = prefersReduced ? 0 : (options?.durationMs ?? 520);
+  const crossesWithHash = href.includes("#");
 
   coverThen(() => {
     if (options?.hardNavigate) {
@@ -91,6 +128,11 @@ export function journeyFadeTo(
     }
     if (options?.replace) router.replace(href);
     else router.push(href);
+    // Marketing hash targets (e.g. /#pricing from /blog) often skip journeyFadeIn —
+    // clear the cover so the page can't stay stuck white.
+    if (crossesWithHash) {
+      window.setTimeout(() => journeyFadeIn(280), 120);
+    }
   }, durationMs);
 }
 

@@ -3,6 +3,7 @@
 import BlueprintJourneyIntro from "@/components/BlueprintJourneyIntro";
 import CheckoutTransition from "@/components/CheckoutTransition";
 import { journeyFadeIn, journeyFadeTo } from "@/components/gouti/journeyFade";
+import { readFormDraft, writeFormDraft } from "@/lib/form-draft";
 import { filterLocationSuggestions } from "@/lib/location-suggestions";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -501,10 +502,16 @@ function FormPageInner() {
       return;
     }
 
-    // Fresh start every visit — no draft restore on /form.
-    setResponses({});
-    setStep(0);
-    setShowIntro(true);
+    const draft = readFormDraft();
+    if (draft) {
+      const safeStep = Math.min(
+        Math.max(0, draft.step),
+        questions.length - 1,
+      );
+      setResponses(draft.responses as FormResponses);
+      setStep(safeStep);
+      setShowIntro(false);
+    }
     setReady(true);
   }, [skipToLast]);
 
@@ -527,7 +534,10 @@ function FormPageInner() {
     journeyFadeIn(280);
   }, [ready]);
 
-  // Design sandbox: do not persist answers / step to localStorage.
+  useEffect(() => {
+    if (!ready || showIntro || skipToLast) return;
+    writeFormDraft({ step, responses });
+  }, [ready, showIntro, skipToLast, step, responses]);
 
   useEffect(() => {
     if (!showIntro) {
@@ -546,11 +556,7 @@ function FormPageInner() {
   // Short lists (≤6, like Q8): show all. Longer (Q9–11): same cards, scroll so OK stays put.
   const optionCount = current.options?.length ?? 0;
   const scrollOptions = optionCount > 6;
-  // Design sandbox: answers optional so we can skip freely while crafting.
-  const answersRequired = false;
-  const canContinue = answersRequired
-    ? hasAnswerForStep(current, responses)
-    : true;
+  const canContinue = hasAnswerForStep(current, responses);
 
   function setAnswer(value: FormAnswer) {
     setResponses({ ...responses, [current.id]: value });
