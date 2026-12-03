@@ -219,7 +219,7 @@ export async function getSubmissionForReportPage(publicId: string) {
 
   const review = data.review as SubmissionReview | null;
   const hasReview =
-    Boolean(review) &&
+    review !== null &&
     typeof review === "object" &&
     typeof review.rating === "number";
 
