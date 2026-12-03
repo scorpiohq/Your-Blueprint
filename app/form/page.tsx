@@ -710,9 +710,9 @@ function FormPageInner() {
         }
         const name = String(responses.name ?? "").trim() || "friend";
         setFormVisible(false);
-        // craft=1 → unlock skips payment (dev / CRAFT_SKIP_PAYMENT) for Stage 3 trials.
+        // Unlock on /building starts Polar checkout (pass &craft=1 only for free craft trials).
         journeyFadeTo(
-          `/building?n=${encodeURIComponent(name)}&sid=${encodeURIComponent(result.submissionId)}&craft=1`,
+          `/building?n=${encodeURIComponent(name)}&sid=${encodeURIComponent(result.submissionId)}`,
           router,
           { durationMs: 480 },
         );
