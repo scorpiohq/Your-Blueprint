@@ -207,7 +207,7 @@ export async function getSubmissionForReportPage(publicId: string) {
   const { data, error } = await supabaseAdmin
     .from("submissions")
     .select(
-      "public_id, name, age, location, profile_image_reference, payment_status, report_status, report_json",
+      "public_id, name, age, location, profile_image_reference, payment_status, report_status, report_json, review",
     )
     .eq("public_id", publicId)
     .eq("payment_status", "paid")
@@ -217,8 +217,15 @@ export async function getSubmissionForReportPage(publicId: string) {
     return null;
   }
 
+  const review = data.review as SubmissionReview | null;
+  const hasReview =
+    Boolean(review) &&
+    typeof review === "object" &&
+    typeof review.rating === "number";
+
   return {
     ...data,
+    hasReview,
     report_json: data.report_json as StoredReportJson | null,
   };
 }

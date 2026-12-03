@@ -166,7 +166,7 @@ const sections: Array<{
     paragraphs: [
       "What I collect: your name, age, location, your answers, and your email.",
       "Why: to build your Blueprint, deliver it to you, handle payment, and support you.",
-      "Who handles it: to run the tool, your data passes through a few services. A payment provider Lemon Squeezy handles your payment, and I never see your card details. An AI service OpenAI turns your answers into Your Blueprint. Supabase stores your data. Resend sends your emails. I don't sell your data or share it with anyone beyond these services.",
+      "Who handles it: to run the tool, your data passes through a few services. A payment provider Polar handles your payment, and I never see your card details. An AI service OpenAI turns your answers into Your Blueprint. Supabase stores your data. Resend sends your emails. I don't sell your data or share it with anyone beyond these services.",
       "Your photo: I don't ask for one. Your Blueprint uses an avatar instead, so there's nothing to upload and nothing to share. Some people don't like sharing their photo, and you shouldn't have to.",
       "How long I keep it: your answers and Blueprint stay with you for as long as you have lifetime access, or until you ask me to delete them. If you start the form and don't finish, your answers are deleted after 30 days.",
       "Updates: I only send you newsletters or updates if you've signed up for them, and every email has an unsubscribe link.",
@@ -195,7 +195,7 @@ const sections: Array<{
         browser, so you don&apos;t lose them if you leave halfway.
       </>,
       <>
-        <strong>Payments:</strong> Checkout is handled by Lemon Squeezy, which
+        <strong>Payments:</strong> Checkout is handled by Polar, which
         may use its own cookies while you pay. I never see your card details.
       </>,
       "That's it.",
@@ -243,7 +243,7 @@ function ClockIcon() {
 
 const garamond = {
   fontFamily:
-    'var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif',
+    "var(--font-display-serif)",
 } as const;
 
 const dmSans = {

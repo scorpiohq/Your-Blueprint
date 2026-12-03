@@ -28,7 +28,7 @@ const statusType = {
   fontFamily:
     'Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
 } as const;
-const stickerType = { fontFamily: "var(--font-garamond)" } as const;
+const stickerType = { fontFamily: "var(--font-display-serif)" } as const;
 
 function padSeconds(value: number) {
   return String(value).padStart(2, "0");

@@ -235,7 +235,7 @@ function Step2ProgressMock({ active = false }: { active?: boolean }) {
   const stamp = ready ? undefined : (
     <div
       className="flex h-[72px] w-[72px] rotate-[8deg] flex-col items-center justify-center bg-white shadow-[4px_8px_18px_rgba(0,0,0,0.18)] sm:h-[80px] sm:w-[80px]"
-      style={{ fontFamily: "var(--font-garamond)" }}
+      style={{ fontFamily: "var(--font-display-serif)" }}
       aria-hidden="true"
     >
       <span
@@ -260,7 +260,7 @@ function Step2ProgressMock({ active = false }: { active?: boolean }) {
       >
         <p
           className="text-base text-black sm:text-lg"
-          style={{ fontFamily: "var(--font-garamond)" }}
+          style={{ fontFamily: "var(--font-display-serif)" }}
         >
           {current.title}
         </p>
@@ -518,7 +518,7 @@ export default function HowItWorks({
           ) : caption ? (
             <p
               className="mb-12 max-w-xl text-center text-[14px] leading-snug text-[#5A5A5A] sm:mb-14 sm:text-[15px]"
-              style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+              style={{ fontFamily: "var(--font-display-serif)" }}
             >
               {caption}
             </p>

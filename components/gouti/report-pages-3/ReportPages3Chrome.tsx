@@ -199,11 +199,13 @@ function BlueprintIntroCta({
   downloadDisabled,
   onDownload,
   onShareReview,
+  reviewShared,
 }: {
   downloadLabel: string;
   downloadDisabled: boolean;
   onDownload: () => void;
   onShareReview: () => void;
+  reviewShared: boolean;
 }) {
   return (
     <div className="l2-newsletter l2-newsletter--cta-only">
@@ -221,7 +223,7 @@ function BlueprintIntroCta({
           className="l2-newsletter__btn l2-newsletter__btn--outline"
           onClick={onShareReview}
         >
-          Share your thoughts
+          {reviewShared ? "Already shared" : "Share your thoughts"}
         </button>
       </div>
     </div>
@@ -239,14 +241,18 @@ export default function ReportPages3Chrome({
    * `blog` — landing2 blog intro shell, badge “Blueprint” (/gouti/blueprint).
    */
   introVariant = "thankyou",
+  initialReviewShared = false,
 }: {
   userName: string;
   submissionId?: string;
   children: ReactNode;
   useSiteHeader?: boolean;
   introVariant?: "thankyou" | "blog";
+  /** True when this submission already has a review saved. */
+  initialReviewShared?: boolean;
 }) {
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewShared, setReviewShared] = useState(initialReviewShared);
   const [downloadPhase, setDownloadPhase] = useState<
     "idle" | "loading" | "error"
   >("idle");
@@ -298,11 +304,11 @@ export default function ReportPages3Chrome({
       },
       {
         key: "share",
-        label: "Share",
+        label: reviewShared ? "Already shared" : "Share",
         onClick: () => setReviewOpen(true),
       },
     ],
-    [],
+    [reviewShared],
   );
 
   return (
@@ -323,6 +329,7 @@ export default function ReportPages3Chrome({
                 downloadDisabled={downloadPhase === "loading"}
                 onDownload={() => void handleDownload()}
                 onShareReview={() => setReviewOpen(true)}
+                reviewShared={reviewShared}
               />
             ),
             bandClassName: "l2-intro-band--blueprint",
@@ -421,7 +428,7 @@ export default function ReportPages3Chrome({
                 className="l2-soft-cta l2-soft-cta--dark l2-report-steps__btn"
                 onClick={() => setReviewOpen(true)}
               >
-                Share your thoughts
+                {reviewShared ? "Already shared" : "Share your thoughts"}
               </button>
             </div>
           </div>
@@ -432,6 +439,8 @@ export default function ReportPages3Chrome({
         open={reviewOpen}
         onClose={() => setReviewOpen(false)}
         submissionId={submissionId}
+        alreadyShared={reviewShared}
+        onShared={() => setReviewShared(true)}
       />
     </Landing2BlogChrome>
   );

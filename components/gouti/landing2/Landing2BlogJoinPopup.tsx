@@ -10,6 +10,7 @@ export default function Landing2BlogJoinPopup() {
     <Landing2NewsletterJoinModal
       delayMs={5000}
       dismissible
+      persistKey="yb_blog_newsletter_popup_done"
       subscribeSource="landing2_blog_popup"
       sectionId="blog-join-popup"
     />

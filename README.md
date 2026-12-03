@@ -2,7 +2,7 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Production deployment
 
-See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for Vercel setup, Lemon Squeezy webhooks, Supabase schema, env vars, and custom domain migration.
+See **[DEPLOYMENT.md](./DEPLOYMENT.md)** for Vercel setup, Polar webhooks, Supabase schema, env vars, and custom domain migration.
 
 Copy [`.env.example`](./.env.example) to `.env.local` for local development.
 

@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import { Bebas_Neue, Geist, Geist_Mono, Inter, Roboto } from "next/font/google";
+import {
+  Bebas_Neue,
+  Geist,
+  Geist_Mono,
+  Instrument_Serif,
+  Inter,
+  Roboto,
+} from "next/font/google";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import UmamiAnalytics from "@/components/UmamiAnalytics";
 import HashScroll from "@/components/HashScroll";
 import SiteJsonLd from "@/components/SiteJsonLd";
 import UtmCapture from "@/components/UtmCapture";
+import { TYPEKIT_KIT_HREF } from "@/lib/adobe-typekit";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -51,21 +59,12 @@ const dmSans = localFont({
   display: "swap",
 });
 
-/** SIL OFL — commercial serif (replaces Apple Garamond sitewide). */
-const garamond = localFont({
-  src: [
-    {
-      path: "../public/Fonts/EB_Garamond/EBGaramond-VariableFont_wght.ttf",
-      weight: "100 1000",
-      style: "normal",
-    },
-    {
-      path: "../public/Fonts/EB_Garamond/EBGaramond-Italic-VariableFont_wght.ttf",
-      weight: "100 1000",
-      style: "italic",
-    },
-  ],
+/** Instrument Serif fallback — primary display type is Ivy Presto (`--font-display-serif`). */
+const displaySerif = Instrument_Serif({
   variable: "--font-garamond",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -174,6 +173,13 @@ const goldyBurst = localFont({
   display: "swap",
 });
 
+const appleGaramond = localFont({
+  src: "../public/Fonts/AppleGaramond.ttf",
+  variable: "--font-apple-garamond",
+  weight: "400",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_APP_URL?.startsWith("http")
@@ -230,8 +236,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interBlack.variable} ${bebasNeue.variable} ${roboto.variable} ${dmSans.variable} ${garamond.variable} ${bethanyElingston.variable} ${azoSansUber.variable} ${moonGet.variable} ${cocogooseProBold.variable} ${authorBold.variable} ${bricolageGrotesque.variable} ${playpenSansDeva.variable} ${goldyBurst.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interBlack.variable} ${bebasNeue.variable} ${roboto.variable} ${dmSans.variable} ${displaySerif.variable} ${bethanyElingston.variable} ${azoSansUber.variable} ${moonGet.variable} ${cocogooseProBold.variable} ${authorBold.variable} ${bricolageGrotesque.variable} ${playpenSansDeva.variable} ${goldyBurst.variable} ${appleGaramond.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="stylesheet" href={TYPEKIT_KIT_HREF} />
+      </head>
       <body className="min-h-full flex flex-col">
         <SiteJsonLd />
         <GoogleAnalytics />

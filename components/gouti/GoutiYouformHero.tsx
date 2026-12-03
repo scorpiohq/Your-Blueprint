@@ -166,7 +166,7 @@ export default function GoutiYouformHero({
           <div className="yf-hero__preview-wrap relative mx-auto mt-10 w-full max-w-[920px] px-0 sm:mt-12 sm:px-2 md:max-w-[980px]">
             <p className="mb-4 flex items-center justify-center gap-2 text-[14px] text-[#5A5A5A] sm:mb-5 sm:gap-2.5 sm:text-[15px]">
               <span
-                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+                style={{ fontFamily: "var(--font-display-serif)" }}
               >
                 A real Blueprint. Go ahead, peek.
               </span>
@@ -206,13 +206,13 @@ export default function GoutiYouformHero({
             <div className="mx-auto mt-6 max-w-[28rem] text-center sm:mt-7">
               <p
                 className="text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
-                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+                style={{ fontFamily: "var(--font-display-serif)" }}
               >
                 Every detail here is built for Marcus, from his own answers.
               </p>
               <p
                 className="mt-1.5 text-[15px] leading-[1.6] text-[#5A5A5A] sm:text-[16px]"
-                style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+                style={{ fontFamily: "var(--font-display-serif)" }}
               >
                 Yours will be built the same way. From yours.
               </p>

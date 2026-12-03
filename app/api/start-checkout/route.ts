@@ -34,7 +34,7 @@ export async function POST(request: Request) {
       });
     }
 
-    // Form2 craft trials — mark paid + generate, no Lemon checkout.
+    // Form2 craft trials — mark paid + generate, no checkout.
     if (body.skipPayment === true) {
       if (!isCraftSkipPaymentEnabled()) {
         return NextResponse.json(

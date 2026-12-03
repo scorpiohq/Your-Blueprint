@@ -30,7 +30,7 @@ function getReportHref(submissionId?: string) {
 function ReportPeekCaption() {
   return (
     <p className="mb-1.5 flex items-center justify-center gap-1.5 text-[15px] leading-none text-[#5A5A5A] sm:mb-2 sm:gap-2 sm:text-[16px] md:text-[17px]">
-      <span style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}>
+      <span style={{ fontFamily: "var(--font-display-serif)" }}>
         Your Blueprint. Go ahead, look.
       </span>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -86,7 +86,7 @@ type ReportPageShellProps = {
   reportStartInset?: string;
   /** Centered lock overlay on the report preview (lock stays unblurred). */
   reportLocked?: boolean;
-  /** When set, UNLOCK starts Lemon checkout for this pending submission. */
+  /** When set, UNLOCK starts Polar checkout for this pending submission. */
   checkoutSubmissionId?: string;
   /** Form2 craft trials — unlock marks paid + generates (no checkout). */
   skipPayment?: boolean;

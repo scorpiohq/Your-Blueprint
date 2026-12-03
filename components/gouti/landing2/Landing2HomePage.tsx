@@ -6,7 +6,6 @@ import Landing2Hero2 from "@/components/gouti/landing2/Landing2Hero2";
 import Landing2ProductFlow from "@/components/gouti/landing2/Landing2ProductFlow";
 import Landing2Reviews from "@/components/gouti/landing2/Landing2Reviews";
 import Landing2SlimFooter from "@/components/gouti/landing2/Landing2SlimFooter";
-import Landing2MaintenanceGate from "@/components/gouti/landing2/Landing2MaintenanceGate";
 import Landing2NewsletterTopics from "@/components/gouti/landing2/Landing2NewsletterTopics";
 import NewsletterOptIn from "@/components/gouti/landing2/NewsletterOptIn";
 import SoftCta from "@/components/gouti/landing2/SoftCta";
@@ -72,7 +71,7 @@ export default async function Landing2HomePage({
           heading="Simple, One-time pricing."
           subheading="Priced low on purpose, so money never stops you from starting."
           showPriceLadder
-          offerBadge="Black Friday Sale"
+          offerBadge="Launch pricing"
           purchasePill="One Time Payment, Lifetime Access"
           features={[
             "Your Personalized Blueprint",
@@ -134,7 +133,6 @@ export default async function Landing2HomePage({
       </div>
 
       <Landing2SlimFooter basePath={basePath} />
-      <Landing2MaintenanceGate />
     </div>
   );
 }

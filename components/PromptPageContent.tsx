@@ -72,7 +72,7 @@ export default function PromptPageContent({
       ) : (
         <h1
           className="mt-2 max-w-full text-[28px] font-normal italic leading-[1.2] text-black whitespace-nowrap sm:text-[36px] max-[900px]:whitespace-normal"
-          style={{ fontFamily: "var(--font-garamond)" }}
+          style={{ fontFamily: "var(--font-display-serif)" }}
         >
           {thanksLine}
         </h1>
@@ -140,7 +140,7 @@ export default function PromptPageContent({
       >
         From now on, you have no excuse not to start.
       </p>
-      <div className="mt-2" style={{ fontFamily: "var(--font-garamond)" }}>
+      <div className="mt-2" style={{ fontFamily: "var(--font-display-serif)" }}>
         <p className="m-0 max-w-full text-[22px] font-normal italic leading-[1.2] text-black whitespace-nowrap sm:text-[26px] max-[900px]:whitespace-normal">
           One prompt. One real step. That&apos;s all today needs to be.
         </p>

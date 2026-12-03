@@ -96,7 +96,7 @@ export default function WhyNow({
 
           <p
             className="mt-4 text-[14px] text-[#5A5A5A] sm:mt-5 sm:text-[15px]"
-            style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+            style={{ fontFamily: "var(--font-display-serif)" }}
           >
             It takes just a few minutes to get yours.
           </p>

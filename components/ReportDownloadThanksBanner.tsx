@@ -73,7 +73,7 @@ export default function ReportDownloadThanksBanner({
       ) : (
         <p
           className="m-0 text-[28px] font-normal italic leading-[1.2] sm:text-[36px]"
-          style={{ fontFamily: "var(--font-garamond)" }}
+          style={{ fontFamily: "var(--font-display-serif)" }}
         >
           <span className="block">Thanks {firstName} for</span>
           <span className="block">letting us be part of your journey..</span>
@@ -92,7 +92,7 @@ export default function ReportDownloadThanksBanner({
         style={{
           fontFamily: shortThanks
             ? "var(--font-dm-sans), system-ui, sans-serif"
-            : "var(--font-garamond)",
+            : "var(--font-display-serif)",
         }}
       >
         {shortThanks ? (

@@ -26,7 +26,7 @@ export default function ReportLockOverlay({
 }: {
   unlockHref?: string;
   checkoutSubmissionId?: string;
-  /** Form2 craft trials — no Lemon; mark paid + generate. */
+  /** Form2 craft trials — no payment; mark paid + generate. */
   skipPayment?: boolean;
 } = {}) {
   const router = useRouter();

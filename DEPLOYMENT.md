@@ -1,6 +1,6 @@
 # Deployment Guide — Your Blueprint
 
-This guide covers deploying to Vercel (recommended), connecting Lemon Squeezy, Supabase, and switching to your custom domain when ready.
+This guide covers deploying to Vercel (recommended), connecting Polar, Supabase, and switching to your custom domain when ready.
 
 ## 1. Supabase schema
 
@@ -32,38 +32,39 @@ Copy from [`.env.example`](.env.example):
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase anon/publishable key |
 | `SUPABASE_SECRET_KEY` | Supabase service role key |
-| `LEMONSQUEEZY_API_KEY` | Lemon Squeezy → Settings → API |
-| `LEMONSQUEEZY_STORE_ID` | Your store ID |
-| `LEMONSQUEEZY_VARIANT_ID` | Your Blueprint product variant ID |
-| `LEMONSQUEEZY_WEBHOOK_SECRET` | From webhook setup (step 4) |
-| `LEMONSQUEEZY_TEST_MODE` | `true` while testing |
+| `POLAR_ACCESS_TOKEN` | Polar → Settings → Access Tokens (sandbox or production) |
+| `POLAR_ENVIRONMENT` | `sandbox` while testing, then `production` |
+| `POLAR_PRODUCT_ID` | Polar product ID for the Blueprint |
+| `POLAR_WEBHOOK_SECRET` | From webhook setup (step 4) |
 | `OPENAI_API_KEY` | OpenAI API key for report generation |
 | `OPENAI_MODEL` | `gpt-4o-mini` (or `gpt-4o`) |
 | `INTERNAL_API_SECRET` | Random long string (protects `/api/generate-report`) |
 
 Redeploy after saving env vars.
 
-## 4. Lemon Squeezy setup
+## 4. Polar setup
 
-1. Create store + one-time product (Blueprint price).
-2. Copy **Store ID** and **Variant ID**.
-3. Settings → **API** → create API key.
-4. Settings → **Webhooks** → add webhook:
-   - **URL:** `https://your-blueprint.vercel.app/api/webhooks/lemonsqueezy`
-   - **Event:** `order_created`
-   - Copy **Signing secret** → `LEMONSQUEEZY_WEBHOOK_SECRET`
-5. Enable **Test mode** in Lemon Squeezy while developing.
+1. Create a one-time product (Blueprint price) in the **sandbox** org first.
+2. Copy the **Product ID** → `POLAR_PRODUCT_ID`.
+3. Settings → **Access Tokens** → create a token with `checkouts:write` and `products:read` → `POLAR_ACCESS_TOKEN`.
+4. Set `POLAR_ENVIRONMENT=sandbox`.
+5. Settings → **Webhooks** → add endpoint:
+   - **URL:** `https://your-blueprint.vercel.app/api/webhooks/polar`
+   - **Events:** `order.paid`
+   - **API version:** `2026-10`
+   - Copy **Signing secret** → `POLAR_WEBHOOK_SECRET`
+6. For local testing, run `npx polar webhook listen --forward-to localhost:3000/api/webhooks/polar` and use the printed secret in `.env.local`.
 
-### Test payment flow (Lemon)
+### Test payment flow (Polar sandbox)
 
-1. Open `https://your-blueprint.vercel.app/form`
-2. Complete form → pay with Lemon Squeezy test card
+1. Open `https://your-blueprint.vercel.app/form` (or localhost)
+2. Complete form → pay on Polar sandbox checkout
 3. In Supabase `submissions` table, confirm:
    - `payment_status` = `paid`
    - `report_status` moves `pending` → `generating` → `ready`
-4. Thank-you page → progress page → **`/blueprint/[id]`**
+4. Thank-you / progress page → **`/blueprint/[id]`**
 
-If webhook fails, check Vercel function logs and that the webhook URL matches exactly.
+If webhook fails, check Vercel function logs and that the webhook URL matches exactly (no trailing slash / redirects).
 
 ## 5. Local development notes
 
@@ -75,18 +76,18 @@ If webhook fails, check Vercel function logs and that the webhook URL matches ex
 INTERNAL_API_SECRET=your-local-secret
 OPENAI_API_KEY=sk-...
 NEXT_PUBLIC_APP_URL=http://127.0.0.1:3000
-LEMONSQUEEZY_API_KEY=...
-LEMONSQUEEZY_STORE_ID=...
-LEMONSQUEEZY_VARIANT_ID=...
-LEMONSQUEEZY_WEBHOOK_SECRET=...
+POLAR_ACCESS_TOKEN=polar_oat_...
+POLAR_ENVIRONMENT=sandbox
+POLAR_PRODUCT_ID=...
+POLAR_WEBHOOK_SECRET=whsec_...
 ```
 
 ## 6. End-to-end flow (production)
 
 ```text
-Form → create-checkout → Supabase (pending)
-     → Lemon Squeezy checkout → user pays
-     → /api/webhooks/lemonsqueezy marks paid + triggers report generation
+Form → start-checkout → Supabase (pending)
+     → Polar checkout → user pays
+     → /api/webhooks/polar (order.paid) marks paid + triggers report generation
      → OpenAI stages → report_json saved (ready)
      → Progress page polls /api/report-status
      → /blueprint/[id] shows ReportPages3 + download
@@ -97,21 +98,21 @@ Form → create-checkout → Supabase (pending)
 1. Vercel → Project → **Domains** → add your domain.
 2. Update DNS at your registrar (Vercel shows the records).
 3. Change `NEXT_PUBLIC_APP_URL` to `https://yourdomain.com`.
-4. Lemon Squeezy → update webhook endpoint URL to the new domain.
+4. Polar → update webhook endpoint URL to the new domain.
 5. Redeploy.
-6. Run one full test in Lemon test mode, then switch to live mode.
+6. Run one full sandbox test, then switch `POLAR_ENVIRONMENT=production` with a production token + product ID + webhook.
 
 This is a config change only — no code changes required.
 
 ## 8. Go-live checklist
 
 - [ ] Supabase columns: `review`, `report_json`, `report_status`
-- [ ] Lemon env vars set on Vercel
-- [ ] Lemon webhook returns 200 on `order_created`
+- [ ] Polar env vars set on Vercel
+- [ ] Polar webhook returns 2xx on `order.paid`
 - [ ] Report generation completes (`report_status = ready`)
 - [ ] Progress page unlocks when ready
 - [ ] `/blueprint/[id]` shows personalized report
 - [ ] Sign-in by email works
 - [ ] PDF download works on Vercel
 - [ ] Custom domain attached (optional until public launch)
-- [ ] Lemon live mode for real sales
+- [ ] Polar production mode for real sales

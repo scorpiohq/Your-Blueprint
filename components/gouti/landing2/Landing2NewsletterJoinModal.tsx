@@ -11,7 +11,7 @@ export type Landing2NewsletterJoinModalProps = {
   dismissible?: boolean;
   subscribeSource?: string;
   sectionId?: string;
-  /** When set, modal stays hidden after a successful subscribe (localStorage). */
+  /** When set, dismiss or successful subscribe never show this modal again (localStorage). */
   persistKey?: string;
 };
 
@@ -55,11 +55,17 @@ export default function Landing2NewsletterJoinModal({
     return () => window.clearTimeout(timer);
   }, [delayMs, persistKey]);
 
+  function dismissForever() {
+    if (persistKey) writePersisted(persistKey);
+    setSuppressed(true);
+    setOpen(false);
+  }
+
   useEffect(() => {
     if (!open) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (dismissible && event.key === "Escape") setOpen(false);
+      if (dismissible && event.key === "Escape") dismissForever();
     };
 
     const prevOverflow = document.body.style.overflow;
@@ -70,10 +76,11 @@ export default function Landing2NewsletterJoinModal({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKey);
     };
-  }, [open, dismissible]);
+  }, [open, dismissible, persistKey]);
 
   function closeAfterSubscribe() {
     if (persistKey) writePersisted(persistKey);
+    setSuppressed(true);
     window.setTimeout(() => setOpen(false), 1400);
   }
 
@@ -90,7 +97,7 @@ export default function Landing2NewsletterJoinModal({
           type="button"
           className="l2-blog-join__backdrop"
           aria-label="Close join popup"
-          onClick={() => setOpen(false)}
+          onClick={dismissForever}
         />
       ) : (
         <div
@@ -110,7 +117,7 @@ export default function Landing2NewsletterJoinModal({
             type="button"
             className="l2-blog-join__close"
             aria-label="Close"
-            onClick={() => setOpen(false)}
+            onClick={dismissForever}
           >
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
               <path

@@ -113,6 +113,21 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
+        source: "/blog/you-dont-need-a-niche",
+        destination: "/blog/your-blueprint-to-start-on-social-media",
+        permanent: true,
+      },
+      {
+        source: "/gouti/blog/you-dont-need-a-niche",
+        destination: "/gouti/blog/your-blueprint-to-start-on-social-media",
+        permanent: true,
+      },
+      {
+        source: "/landing2/blog/you-dont-need-a-niche",
+        destination: "/blog/your-blueprint-to-start-on-social-media",
+        permanent: true,
+      },
+      {
         source: "/landing2/policies",
         destination: "/policies",
         permanent: true,

@@ -6,13 +6,10 @@ export const blogBricolage = {
   fontFamily: 'var(--font-bricolage), "Bricolage Grotesque", sans-serif',
 } as const;
 
-/** Serif display — EB Garamond (replaces Apple Garamond on blog chrome + post titles). */
-export const blogGaramond = {
-  fontFamily:
-    'var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif',
-  fontFeatureSettings: "normal",
-  fontVariant: "normal",
-} as const;
+import { displaySerifStyle } from "@/lib/display-serif";
+
+/** Serif display — Ivy Presto with Instrument fallback. */
+export const blogGaramond = displaySerifStyle;
 
 export const blogDmSans = {
   fontFamily: "var(--font-dm-sans), system-ui, sans-serif",

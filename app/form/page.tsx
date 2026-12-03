@@ -2,10 +2,10 @@
 
 import BlueprintJourneyIntro from "@/components/BlueprintJourneyIntro";
 import CheckoutTransition from "@/components/CheckoutTransition";
-import { matchListedCountry } from "@/components/CountrySelect";
 import { journeyFadeIn, journeyFadeTo } from "@/components/gouti/journeyFade";
+import { filterLocationSuggestions } from "@/lib/location-suggestions";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 function getOptionLetter(index: number): string {
   return String.fromCharCode(65 + index);
@@ -35,7 +35,6 @@ const questions = [
     type: "text",
     placeholder: "e.g. sam@email.com",
     inputMode: "email" as const,
-    note: "We\u2019ll use this to send your report and let you sign back in anytime.",
   },
   {
     id: "age",
@@ -48,13 +47,12 @@ const questions = [
     id: "location",
     text: "Where are you currently based?",
     type: "location",
-    placeholder: "e.g. United States",
+    placeholder: "e.g. Berlin, Germany · Paris, France",
   },
   {
     id: "photo_or_avatar",
     text: "Which best describes you?",
     type: "image_choice",
-    note: "It\u2019s for your report personalization \u2014 some people told us they don\u2019t want to share their personal images, so we decided to go with avatars.",
   },
   {
     id: "current_situation",
@@ -454,7 +452,7 @@ function buildGoutiSkipResponses(): FormResponses {
     name: "Gouti Test",
     email: `gouti.test+${Date.now()}@yourblueprint.in`,
     age: "25",
-    location: "United States",
+    location: "Berlin, Germany",
     photo_or_avatar: "male",
     gender: "male",
     current_situation:
@@ -492,11 +490,7 @@ function FormPageInner() {
   const [showCheckoutTransition, setShowCheckoutTransition] = useState(false);
   const [stepVisible, setStepVisible] = useState(true);
   const [isNavigating, setIsNavigating] = useState(false);
-  /** Location Q: choose auto vs manual before the country field. */
-  const [locationMode, setLocationMode] = useState<"auto" | "manual" | null>(
-    null,
-  );
-  const [locationFetching, setLocationFetching] = useState(false);
+  const [locationSuggestOpen, setLocationSuggestOpen] = useState(false);
 
   useEffect(() => {
     if (skipToLast) {
@@ -514,11 +508,9 @@ function FormPageInner() {
     setReady(true);
   }, [skipToLast]);
 
-  // Reset location chooser whenever we leave / re-enter that step
   useEffect(() => {
     if (questions[step]?.id !== "location") {
-      setLocationMode(null);
-      setLocationFetching(false);
+      setLocationSuggestOpen(false);
     }
   }, [step]);
 
@@ -564,29 +556,18 @@ function FormPageInner() {
     setResponses({ ...responses, [current.id]: value });
   }
 
-  function chooseLocationAuto() {
-    setLocationMode("auto");
-    setLocationFetching(true);
-    fetch("/api/visitor-geo")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data: { countryName?: string } | null) => {
-        const raw = (data?.countryName ?? "").trim();
-        const country = matchListedCountry(raw) || raw;
-        setResponses((prev) => ({ ...prev, location: country }));
-        // If we couldn't detect anything, let them type instead
-        if (!country) setLocationMode("manual");
-      })
-      .catch(() => {
-        setResponses((prev) => ({ ...prev, location: "" }));
-        setLocationMode("manual");
-      })
-      .finally(() => setLocationFetching(false));
-  }
+  const locationValue =
+    current.id === "location" && typeof responses.location === "string"
+      ? responses.location
+      : "";
 
-  function chooseLocationManual() {
-    setLocationMode("manual");
-    setResponses((prev) => ({ ...prev, location: "" }));
-  }
+  const locationSuggestions = useMemo(
+    () =>
+      current.id === "location"
+        ? filterLocationSuggestions(locationValue)
+        : [],
+    [current.id, locationValue],
+  );
 
   function toggleMulti(option: string) {
     const existing = responses[current.id];
@@ -876,45 +857,48 @@ function FormPageInner() {
               />
             )}
 
-            {current.type === "location" && locationMode === null && (
-              <OptionsList>
-                <ChoiceOption
-                  label="Auto detect"
-                  letter="A"
-                  selected={false}
-                  onClick={chooseLocationAuto}
+            {current.type === "location" && (
+              <div className="relative">
+                <input
+                  type="text"
+                  value={locationValue}
+                  onChange={(e) => {
+                    setAnswer(e.target.value);
+                    setLocationSuggestOpen(true);
+                  }}
+                  onFocus={() => setLocationSuggestOpen(true)}
+                  onBlur={() => {
+                    window.setTimeout(() => setLocationSuggestOpen(false), 120);
+                  }}
+                  autoComplete="off"
+                  placeholder="Type your answer here..."
+                  className="form-option-text w-full border-0 border-b border-[#FFA126] bg-transparent py-2 text-xl text-black outline-none transition-[border-color] duration-500 placeholder:font-light placeholder:text-[#FFD4A8] focus:border-[#FF8C00] sm:text-2xl"
+                  autoFocus
                 />
-                <ChoiceOption
-                  label="Enter it myself"
-                  letter="B"
-                  selected={false}
-                  onClick={chooseLocationManual}
-                />
-              </OptionsList>
-            )}
-
-            {current.type === "location" && locationMode !== null && (
-              <>
-                {locationFetching ? (
-                  <p className="form-placeholder-text text-sm text-[#999]">
-                    Detecting your location…
-                  </p>
-                ) : (
-                  <input
-                    type="text"
-                    value={
-                      typeof responses[current.id] === "string"
-                        ? (responses[current.id] as string)
-                        : ""
-                    }
-                    onChange={(e) => setAnswer(e.target.value)}
-                    readOnly={locationMode === "auto"}
-                    placeholder="Type your answer here..."
-                    className="form-option-text w-full border-0 border-b border-[#FFA126] bg-transparent py-2 text-xl text-black outline-none transition-[border-color] duration-500 placeholder:font-light placeholder:text-[#FFD4A8] focus:border-[#FF8C00] sm:text-2xl"
-                    autoFocus={locationMode === "manual"}
-                  />
-                )}
-              </>
+                {locationSuggestOpen && locationSuggestions.length > 0 ? (
+                  <ul
+                    className="absolute left-0 right-0 top-full z-30 mt-1 max-h-56 overflow-auto rounded-lg border border-black/10 bg-white py-1 shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
+                    role="listbox"
+                    aria-label="Location suggestions"
+                  >
+                    {locationSuggestions.map((suggestion) => (
+                      <li key={suggestion}>
+                        <button
+                          type="button"
+                          className="w-full px-3 py-2.5 text-left text-base text-black hover:bg-[#FFF6EB]"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            setAnswer(suggestion);
+                            setLocationSuggestOpen(false);
+                          }}
+                        >
+                          {suggestion}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             )}
 
             {current.type === "long_text" && (
@@ -1005,12 +989,11 @@ function FormPageInner() {
             )}
             </div>
 
-            {/* Back + OK on every question, including location chooser */}
             <div className="form-step-item form-step-item-5 relative z-0 mt-5 flex items-center gap-3">
               <button
                 type="button"
                 onClick={goBack}
-                disabled={isNavigating || submitting || locationFetching}
+                disabled={isNavigating || submitting}
                 className="form-action-btn rounded-md bg-[#FFA126] px-8 py-3 text-base font-medium text-white disabled:opacity-60"
                 aria-label="Go back"
               >
@@ -1019,12 +1002,7 @@ function FormPageInner() {
               <button
                 type="button"
                 onClick={goNext}
-                disabled={
-                  !canContinue ||
-                  submitting ||
-                  isNavigating ||
-                  locationFetching
-                }
+                disabled={!canContinue || submitting || isNavigating}
                 className="form-action-btn rounded-md bg-[#FFA126] px-8 py-3 text-base font-medium text-white disabled:opacity-60"
               >
                 {isLast

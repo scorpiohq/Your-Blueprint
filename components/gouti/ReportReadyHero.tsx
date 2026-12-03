@@ -145,7 +145,7 @@ export default function ReportReadyHero({
             className="relative inline-block px-[0.06em] pb-[0.08em] italic"
             style={{
               fontFamily:
-                'var(--font-garamond), Georgia, "Times New Roman", serif',
+                "var(--font-display-serif)",
               fontWeight: 400,
               letterSpacing: "-0.01em",
             }}
@@ -191,7 +191,7 @@ export default function ReportReadyHero({
 
         <p className="mt-8 mb-1.5 flex items-center justify-center gap-1.5 text-[15px] leading-none text-[#5A5A5A] sm:mt-10 sm:mb-2 sm:gap-2 sm:text-[16px] md:text-[17px]">
           <span
-            style={{ fontFamily: "var(--font-garamond), Georgia, serif" }}
+            style={{ fontFamily: "var(--font-display-serif)" }}
           >
             Your Blueprint. Go ahead, Scroll.
           </span>

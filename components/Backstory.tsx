@@ -51,7 +51,7 @@ export default function Backstory({
         {hideHeading ? null : (
           <h2
             className="m-0 text-[28px] font-normal italic leading-[1.2] text-black sm:text-[36px]"
-            style={{ fontFamily: "var(--font-garamond)" }}
+            style={{ fontFamily: "var(--font-display-serif)" }}
           >
             The Story behind this
           </h2>

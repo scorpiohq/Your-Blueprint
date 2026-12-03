@@ -20,26 +20,65 @@ function StarIcon({ filled }: { filled: boolean }) {
   );
 }
 
+function ReviewDoneState({
+  variant,
+}: {
+  variant: "thanks" | "already";
+}) {
+  return (
+    <div className="l2-review-card__done" role="status">
+      <span className="l2-review-card__done-icon" aria-hidden>
+        <svg viewBox="0 0 24 24" width="28" height="28" fill="none">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.75" />
+          <path
+            d="M7.5 12.2 10.4 15l6.1-6.5"
+            stroke="currentColor"
+            strokeWidth="1.85"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </span>
+      <p className="l2-review-card__done-title">
+        {variant === "already" ? "Already shared" : "Thanks for sharing"}
+      </p>
+      <p className="l2-review-card__done-copy">
+        {variant === "already"
+          ? "You’ve already sent your thoughts on this Blueprint."
+          : "We read every review — it helps a lot."}
+      </p>
+    </div>
+  );
+}
+
 function ReviewForm({
   submissionId,
-  onSuccess,
+  alreadyShared,
+  onShared,
 }: {
   submissionId?: string;
-  onSuccess?: () => void;
+  alreadyShared?: boolean;
+  onShared?: () => void;
 }) {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   const [comment, setComment] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [doneVariant, setDoneVariant] = useState<"thanks" | "already" | null>(
+    alreadyShared ? "already" : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [ratingError, setRatingError] = useState(false);
 
   const displayRating = hoverRating || rating;
 
+  useEffect(() => {
+    if (alreadyShared) setDoneVariant("already");
+  }, [alreadyShared]);
+
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isSubmitting || isSubmitted) return;
+    if (isSubmitting || doneVariant) return;
 
     if (rating < 1) {
       setRatingError(true);
@@ -74,16 +113,16 @@ function ReviewForm({
           | null;
 
         if (response.status === 409 || body?.alreadySubmitted) {
-          setIsSubmitted(true);
-          onSuccess?.();
+          setDoneVariant("already");
+          onShared?.();
           return;
         }
 
         throw new Error(body?.error ?? "Could not submit review");
       }
 
-      setIsSubmitted(true);
-      onSuccess?.();
+      setDoneVariant("thanks");
+      onShared?.();
     } catch (submitError) {
       setError(
         submitError instanceof Error
@@ -95,14 +134,8 @@ function ReviewForm({
     }
   }
 
-  if (isSubmitted) {
-    return (
-      <div className="l2-review-card__body">
-        <p className="l2-review-soft__thanks">
-          Thank you — we read every review.
-        </p>
-      </div>
-    );
+  if (doneVariant) {
+    return <ReviewDoneState variant={doneVariant} />;
   }
 
   return (
@@ -146,7 +179,7 @@ function ReviewForm({
           value={comment}
           onChange={(event) => setComment(event.target.value)}
           placeholder="How was your experience? Tell me what helped and where we can make it better."
-          rows={5}
+          rows={4}
           maxLength={1000}
           className="l2-review-soft__textarea l2-review-card__textarea"
           disabled={isSubmitting}
@@ -174,10 +207,14 @@ export default function Landing2ReviewModal({
   open,
   onClose,
   submissionId,
+  alreadyShared = false,
+  onShared,
 }: {
   open: boolean;
   onClose: () => void;
   submissionId?: string;
+  alreadyShared?: boolean;
+  onShared?: () => void;
 }) {
   const titleId = useId();
   const [portalReady, setPortalReady] = useState(false);
@@ -203,6 +240,8 @@ export default function Landing2ReviewModal({
 
   if (!open || !portalReady) return null;
 
+  const title = alreadyShared ? "Already shared" : "Share your thoughts";
+
   return createPortal(
     <div
       className="l2-blog-join l2-blog-join--review landing-soft"
@@ -223,7 +262,7 @@ export default function Landing2ReviewModal({
       >
         <header className="l2-review-card__header">
           <h2 id={titleId} className="l2-review-card__title">
-            Share your Thoughts
+            {title}
           </h2>
           <button
             type="button"
@@ -244,9 +283,12 @@ export default function Landing2ReviewModal({
         </header>
 
         <ReviewForm
+          key={`${submissionId ?? "preview"}-${alreadyShared ? "shared" : "open"}`}
           submissionId={submissionId}
-          onSuccess={() => {
-            window.setTimeout(() => onClose(), 1400);
+          alreadyShared={alreadyShared}
+          onShared={() => {
+            onShared?.();
+            window.setTimeout(() => onClose(), 900);
           }}
         />
       </div>

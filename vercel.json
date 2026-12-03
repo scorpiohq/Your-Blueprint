@@ -6,6 +6,9 @@
     "app/api/webhooks/lemonsqueezy/route.ts": {
       "maxDuration": 60
     },
+    "app/api/webhooks/polar/route.ts": {
+      "maxDuration": 60
+    },
     "app/api/download-report-pdf/route.ts": {
       "maxDuration": 60,
       "memory": 1024

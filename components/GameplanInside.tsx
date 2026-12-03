@@ -110,7 +110,7 @@ export default function GameplanInside({
         style={{
           fontFamily: gouti
             ? "var(--font-azo-uber), sans-serif"
-            : "var(--font-garamond)",
+            : "var(--font-display-serif)",
         }}
       >
         Here&apos;s what you&apos;ll get inside

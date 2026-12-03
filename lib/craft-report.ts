@@ -28,7 +28,7 @@ export function isCraftReportEnabled() {
 }
 
 /**
- * Form2 craft trials: skip Lemon and mark paid + generate.
+ * Form2 craft trials: skip payment and mark paid + generate.
  * Live `/form` never sends skipPayment — reconnect later by turning this off.
  * - `NEXT_PUBLIC_CRAFT_SKIP_PAYMENT=1` — always allow skip
  * - `NEXT_PUBLIC_CRAFT_SKIP_PAYMENT=0` — never allow skip

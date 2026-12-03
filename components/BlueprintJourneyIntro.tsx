@@ -91,7 +91,7 @@ const dmSans = {
 
 const garamond = {
   fontFamily:
-    'var(--font-garamond), "EB Garamond", Georgia, "Times New Roman", serif',
+    "var(--font-display-serif)",
 } as const;
 
 function GoutiFormStart({

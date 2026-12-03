@@ -1,5 +1,15 @@
 import Link from "next/link";
-import { HOME_PATH, SIGNIN_PATH } from "@/lib/site-paths";
+import {
+  BLOG_PATH,
+  HOME_PATH,
+  POLICIES_PATH,
+  SIGNIN_PATH,
+} from "@/lib/site-paths";
+
+function sectionHref(basePath: string, hash: string) {
+  if (!basePath || basePath === "/") return `/#${hash}`;
+  return `${basePath.replace(/\/$/, "")}#${hash}`;
+}
 
 /**
  * Basecamp-style slim footer — live homepage uses `/`.
@@ -15,11 +25,11 @@ export default function Landing2SlimFooter({
   const year = new Date().getFullYear();
 
   const links = [
-    { href: `${basePath}#intro`, label: "Home" },
-    { href: `${basePath}#pricing`, label: "Pricing" },
-    { href: `${basePath}#about`, label: "About" },
-    { href: `${basePath}/policies`, label: "Policies" },
-    { href: `${basePath}/blog`, label: "Blog" },
+    { href: sectionHref(basePath, "intro"), label: "Home" },
+    { href: sectionHref(basePath, "pricing"), label: "Pricing" },
+    { href: sectionHref(basePath, "about"), label: "About" },
+    { href: POLICIES_PATH, label: "Policies" },
+    { href: BLOG_PATH, label: "Blog" },
     { href: SIGNIN_PATH, label: "Sign in" },
   ] as const;
 

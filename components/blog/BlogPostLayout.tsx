@@ -92,7 +92,7 @@ export default function BlogPostLayout({
           </Link>
 
           <h1
-            className="mb-4 text-[clamp(2rem,5.5vw,3.15rem)] font-medium leading-[1.08] tracking-[-0.02em] text-[#2f3d66]"
+            className="mb-4 text-[clamp(2rem,5.5vw,3.15rem)] font-normal leading-[1.08] tracking-[-0.02em] text-[#2f3d66]"
             style={blogGaramond}
           >
             {post.title}
@@ -122,7 +122,7 @@ export default function BlogPostLayout({
         </header>
 
         <div
-          className="text-[1.125rem] leading-[1.65] text-[#243038]"
+          className="l2-blog-post__prose text-[1.125rem] leading-[1.65] text-[#243038]"
           style={blogDmSans}
         >
           <ReactMarkdown

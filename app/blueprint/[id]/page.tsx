@@ -58,6 +58,7 @@ export default async function BlueprintDeliveryPage({
     <ReportPages3Chrome
       userName={userName}
       submissionId={submission.public_id}
+      initialReviewShared={submission.hasReview}
       useSiteHeader
       introVariant="blog"
     >
