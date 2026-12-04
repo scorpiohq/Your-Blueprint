@@ -132,7 +132,8 @@ export async function fetchPreviewReportPdf(
 }
 
 /**
- * Primary: server Puppeteer PDF (`/api/download-report-pdf`).
+ * Primary: server Puppeteer PDF (`/api/download-report-pdf`) on all devices,
+ * including iPhone (Safari opens the PDF viewer so they can Save to Files).
  * Fallback: `/blueprint-export` + Save PDF (html-to-image + jsPDF).
  */
 export async function downloadReportPdf({
@@ -143,13 +144,7 @@ export async function downloadReportPdf({
   submissionId?: string;
 }) {
   const fallbackName = `${sanitizeSlug(userName)}-creator-blueprint.pdf`;
-
   const url = getReportPrintUrl(submissionId);
-
-  if (isIosDevice()) {
-    window.location.assign(url);
-    return;
-  }
 
   if (submissionId) {
     const served = await fetchServerReportPdf(submissionId, fallbackName);
@@ -159,9 +154,13 @@ export async function downloadReportPdf({
     if (served) return;
   }
 
-  // Fallback when server Chromium fails: print/export page with client Save PDF.
-  const printWindow = window.open(url, "blueprint-print");
+  // Fallback when server Chromium fails.
+  if (isIosDevice()) {
+    window.location.assign(url);
+    return;
+  }
 
+  const printWindow = window.open(url, "blueprint-print");
   if (!printWindow) {
     window.location.assign(url);
   }

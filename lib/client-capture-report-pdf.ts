@@ -105,17 +105,16 @@ export async function captureReportPdfBlob() {
 }
 
 export async function shareOrOpenPdf(blob: Blob, fileName: string) {
-  const file = new File([blob], fileName, { type: "application/pdf" });
+  const url = URL.createObjectURL(blob);
 
-  if (isIosDevice() && navigator.canShare?.({ files: [file] })) {
-    await navigator.share({
-      files: [file],
-      title: "Your Blueprint",
-    });
+  // iOS: after a long async PDF fetch, Web Share often loses user activation.
+  // Opening the blob in Safari's PDF viewer is the reliable save path
+  // (Share → Save to Files). Don't revoke the URL — Safari needs it.
+  if (isIosDevice()) {
+    window.location.assign(url);
     return;
   }
 
-  const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
   anchor.download = fileName;

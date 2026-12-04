@@ -26,11 +26,6 @@ export default function ReportPdfSave() {
   useEffect(() => {
     setIos(isIosDevice());
 
-    if (isIosDevice()) {
-      setNeedsFallback(true);
-      return;
-    }
-
     const submissionId = getSubmissionIdFromLocation();
     let cancelled = false;
 
@@ -58,15 +53,13 @@ export default function ReportPdfSave() {
 
     setPhase("saving");
     try {
-      if (!ios) {
-        const submissionId = getSubmissionIdFromLocation();
-        const ok = submissionId
-          ? await fetchServerReportPdf(submissionId, "your-blueprint.pdf")
-          : await fetchPreviewReportPdf("your-blueprint.pdf");
-        if (ok) {
-          setPhase("idle");
-          return;
-        }
+      const submissionId = getSubmissionIdFromLocation();
+      const ok = submissionId
+        ? await fetchServerReportPdf(submissionId, "your-blueprint.pdf")
+        : await fetchPreviewReportPdf("your-blueprint.pdf");
+      if (ok) {
+        setPhase("idle");
+        return;
       }
 
       const { blob, fileName } = await captureReportPdfBlob();
@@ -87,7 +80,11 @@ export default function ReportPdfSave() {
         <button type="button" disabled>
           Preparing PDF…
         </button>
-        <p>Generating your Blueprint PDF…</p>
+        <p>
+          {ios
+            ? "Generating your Blueprint… Safari will open it next."
+            : "Generating your Blueprint PDF…"}
+        </p>
       </div>
     );
   }
@@ -107,7 +104,7 @@ export default function ReportPdfSave() {
       </button>
       <p>
         {ios
-          ? "Tap Save PDF, then Save to Files."
+          ? "Tap Save PDF. When it opens, use Share → Save to Files."
           : "Click Save PDF to download a copy."}
       </p>
     </div>

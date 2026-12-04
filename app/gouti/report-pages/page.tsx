@@ -5,6 +5,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { inter } from "@/app/fonts";
+import BlueprintHeadingStar from "@/components/gouti/BlueprintHeadingStar";
 import {
   previewReportData,
   type ReportData,
@@ -42,7 +43,8 @@ const previewTwoPageData: TwoPageReportData = {
 function ReportHeading({ children }: { children: ReactNode }) {
   return (
     <h2 className="m-0 text-[52px] font-bold leading-[63px] tracking-[-0.04em] text-[#FF9914]">
-      ✰ {children}
+      <BlueprintHeadingStar />
+      {children}
     </h2>
   );
 }

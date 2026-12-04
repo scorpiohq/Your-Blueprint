@@ -13,6 +13,7 @@ import {
   SINGLE_PAGE_STAGE_H,
   ReportPages3Deck,
 } from "@/app/gouti/report-pages-3/ReportPages3Deck";
+import BlueprintHeadingStar from "@/components/gouti/BlueprintHeadingStar";
 import type { ReportData } from "@/lib/report-preview-data";
 import type { TwoPageReportData } from "@/lib/report-two-page";
 
@@ -21,7 +22,8 @@ const CANVAS_BG = "#F4F0EF";
 function ReportHeading({ children }: { children: ReactNode }) {
   return (
     <h2 className="m-0 text-[52px] font-bold leading-[63px] tracking-[-0.04em] text-[#FF9914]">
-      ✰ {children}
+      <BlueprintHeadingStar />
+      {children}
     </h2>
   );
 }

@@ -10,6 +10,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { inter } from "@/app/fonts";
+import BlueprintHeadingStar from "@/components/gouti/BlueprintHeadingStar";
 import ReportBuildIn from "@/components/gouti/ReportBuildIn";
 import {
   previewReportData,
@@ -22,7 +23,8 @@ export type { ReportData };
 function ReportHeading({ children }: { children: ReactNode }) {
   return (
     <h2 className="m-0 text-[52px] font-bold leading-[63px] tracking-[-0.04em] text-[#e48217]">
-      ✰ {children}
+      <BlueprintHeadingStar />
+      {children}
     </h2>
   );
 }
