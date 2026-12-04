@@ -187,11 +187,11 @@ export const metadata: Metadata = {
       : "https://your-blueprint.com",
   ),
   title: {
-    default: "Your Blueprint - Know Exactly Where to Start on Social Media",
-    template: "%s | Your Blueprint",
+    default: "Your Blueprint",
+    template: "%s / Your Blueprint",
   },
   description:
-    "Stuck on where to Start on Social Media? Answer 18 questions and get a Personalized Creator Blueprint - your exact starting point, built for you.",
+    "Not sure where to start on social media? Answer 18 questions and get a personalized creator blueprint that tells you what to create and how to start.",
   applicationName: "Your Blueprint",
   icons: {
     icon: [
@@ -206,9 +206,9 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "https://your-blueprint.com",
     siteName: "Your Blueprint",
-    title: "Your Blueprint - Know Exactly Where to Start on Social Media",
+    title: "Your Blueprint",
     description:
-      "Stuck on where to Start on Social Media? Answer 18 questions and get a Personalized Creator Blueprint - your exact starting point, built for you.",
+      "Not sure where to start on social media? Answer 18 questions and get a personalized creator blueprint that tells you what to create and how to start.",
     images: [
       {
         url: "https://your-blueprint.com/og-image.png?v=2",
@@ -221,9 +221,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Your Blueprint - Know Exactly Where to Start on Social Media",
+    title: "Your Blueprint",
     description:
-      "Stuck on where to Start on Social Media? Answer 18 questions and get a Personalized Creator Blueprint - your exact starting point, built for you.",
+      "Not sure where to start on social media? Answer 18 questions and get a personalized creator blueprint that tells you what to create and how to start.",
     images: ["https://your-blueprint.com/og-image.png?v=2"],
   },
 };

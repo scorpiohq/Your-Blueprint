@@ -21,10 +21,10 @@ export async function generateMetadata({
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const post = getPostBySlug(slug);
-  if (!post) return { title: "Writing | Your Blueprint" };
+  if (!post) return { title: "Writing" };
 
   return {
-    title: `${post.title} | Your Blueprint`,
+    title: post.title,
     description: post.description,
     openGraph: post.image
       ? {

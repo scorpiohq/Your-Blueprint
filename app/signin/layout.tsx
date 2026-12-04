@@ -7,7 +7,7 @@ import "@/app/landing/landing-soft.css";
 import "@/app/landing2-flow.css";
 
 export const metadata: Metadata = {
-  title: "Sign in | Your Blueprint",
+  title: "Sign in",
   description: "Enter your name & email to open your Blueprint again.",
   robots: { index: false, follow: true },
 };

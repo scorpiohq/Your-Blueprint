@@ -10,7 +10,7 @@ import { BLOG_BASE, formatPostDate, getAllPosts } from "@/lib/blog";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Blogs | Your Blueprint",
+  title: "Blogs",
   description:
     "Things I'm learning, building, and figuring out along the way.",
 };

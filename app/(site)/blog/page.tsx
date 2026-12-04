@@ -8,7 +8,7 @@ import { BLOG_PATH } from "@/lib/site-paths";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Blogs | Your Blueprint",
+  title: "Blogs",
   description:
     "Creator/Writer sharing what I'm learning, building, and Exploring.",
 };

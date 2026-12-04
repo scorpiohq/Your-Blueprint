@@ -7,7 +7,9 @@ import "@/app/landing/landing-soft.css";
 import "@/app/landing2-flow.css";
 
 export const metadata: Metadata = {
-  title: "Your Blueprint",
+  title: {
+    absolute: "Your Blueprint",
+  },
   description:
     "Your Personalized Creator Blueprint — clear direction, one real next step, built for you.",
 };

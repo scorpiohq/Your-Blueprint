@@ -4,7 +4,7 @@ import "@/app/landing2-flow.css";
 import "./form.css";
 
 export const metadata: Metadata = {
-  title: "Build your Blueprint | Your Blueprint",
+  title: "Build your Blueprint",
   description: "Answer a few honest questions — we’ll build your Personalized Creator Blueprint.",
 };
 
