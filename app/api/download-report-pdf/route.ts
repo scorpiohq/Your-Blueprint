@@ -80,9 +80,13 @@ export async function GET(request: Request) {
       },
     });
   } catch (error) {
-    console.error("PDF generation failed:", error);
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("PDF generation failed:", message, error);
     return Response.json(
-      { error: "Failed to generate PDF. Is the app running?" },
+      {
+        error: "Failed to generate PDF. Is the app running?",
+        detail: process.env.NODE_ENV === "development" ? message : undefined,
+      },
       { status: 500 },
     );
   }

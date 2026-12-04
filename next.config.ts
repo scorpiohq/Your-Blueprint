@@ -3,6 +3,12 @@ import { GO_LINKS } from "./lib/go-links";
 
 const nextConfig: NextConfig = {
   serverExternalPackages: ["puppeteer-core", "@sparticuz/chromium"],
+  // Vercel NFT skips non-JS assets; Chromium's bin/ must be forced into the PDF function.
+  outputFileTracingIncludes: {
+    "/api/download-report-pdf": [
+      "./node_modules/@sparticuz/chromium/bin/**",
+    ],
+  },
   images: {
     remotePatterns: [
       {

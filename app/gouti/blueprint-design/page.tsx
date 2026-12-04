@@ -18,7 +18,6 @@ export default function GoutiBlueprintDesignPage() {
   return (
     <ReportPages3Chrome
       userName={userName}
-      submissionId="gouti-blueprint-design-preview"
       useSiteHeader
       introVariant="blog"
     >

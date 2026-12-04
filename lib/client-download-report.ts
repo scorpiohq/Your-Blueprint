@@ -120,11 +120,9 @@ export async function downloadReportPdf({
   if (submissionId) {
     const served = await fetchServerReportPdf(submissionId, fallbackName);
     if (served) return;
-    throw new Error(
-      "Could not generate your Blueprint PDF. Wait a few seconds and try again.",
-    );
   }
 
+  // Fallback when server Chromium fails (or no submissionId): print/export page.
   const printWindow = window.open(url, "blueprint-print");
 
   if (!printWindow) {
