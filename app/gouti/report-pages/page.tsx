@@ -2,17 +2,15 @@
  * Sandbox: 2-page report preview (page 1 = live layout, page 2 = Blueprint Breakdown).
  * Does NOT affect live /gouti/report-preview or /report/[id].
  */
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import {
   previewReportData,
   type ReportData,
 } from "@/lib/report-preview-data";
 
 export type { ReportData };
-
-const inter = Inter({ subsets: ["latin"] });
 
 /** Page sheet size — matches live report card */
 const PAGE_W = 2214;

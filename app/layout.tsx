@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import {
-  Bebas_Neue,
-  Geist,
-  Geist_Mono,
-  Instrument_Serif,
-  Inter,
-  Roboto,
-} from "next/font/google";
+  bebasNeue,
+  displaySerif,
+  geistMono,
+  geistSans,
+  inter,
+  interBlack,
+  roboto,
+} from "@/app/fonts";
 import GoogleAnalytics from "@/components/GoogleAnalytics";
 import UmamiAnalytics from "@/components/UmamiAnalytics";
 import HashScroll from "@/components/HashScroll";
@@ -16,55 +17,10 @@ import UtmCapture from "@/components/UtmCapture";
 import { TYPEKIT_KIT_HREF } from "@/lib/adobe-typekit";
 import "./globals.css";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
-const bebasNeue = Bebas_Neue({
-  variable: "--font-hero",
-  weight: "400",
-  subsets: ["latin"],
-});
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["400", "500", "600", "700", "800", "900"],
-});
-
-const interBlack = Inter({
-  variable: "--font-inter-black",
-  subsets: ["latin"],
-  display: "swap",
-  weight: "900",
-});
-
-const roboto = Roboto({
-  variable: "--font-roboto",
-  subsets: ["latin"],
-  weight: ["100", "300", "500"],
-});
-
 const dmSans = localFont({
   src: "../public/Fonts/DM_Sans/DMSans-Variable.ttf",
   variable: "--font-dm-sans",
   weight: "100 1000",
-  display: "swap",
-});
-
-/** Instrument Serif fallback — primary display type is Ivy Presto (`--font-display-serif`). */
-const displaySerif = Instrument_Serif({
-  variable: "--font-garamond",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
   display: "swap",
 });
 

@@ -2,18 +2,16 @@
  * Previous report template (archive). Live flow uses /gouti/report-preview.
  * Safe to experiment here.
  */
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import {
   previewReportData,
   type ReportData,
 } from "@/lib/report-preview-data";
 
 export type { ReportData };
-
-const inter = Inter({ subsets: ["latin"] });
 
 function ReportHeading({ children }: { children: ReactNode }) {
   return (

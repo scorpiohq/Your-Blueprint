@@ -2,17 +2,15 @@
  * LIVE report template — used by /gouti/report-preview, /report/[id], PDF export.
  * Promoted from report-preview2. Do not edit unless the user asks.
  */
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import {
   previewReportData,
   type ReportData,
 } from "@/lib/report-preview-data";
 
 export type { ReportData };
-
-const inter = Inter({ subsets: ["latin"] });
 
 function ReportHeading({ children }: { children: ReactNode }) {
   return (

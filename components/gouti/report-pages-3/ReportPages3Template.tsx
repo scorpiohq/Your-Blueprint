@@ -1,8 +1,8 @@
 "use client";
 
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import {
   DECK_STAGE_H,
   DECK_STAGE_W,
@@ -15,8 +15,6 @@ import {
 } from "@/app/gouti/report-pages-3/ReportPages3Deck";
 import type { ReportData } from "@/lib/report-preview-data";
 import type { TwoPageReportData } from "@/lib/report-two-page";
-
-const inter = Inter({ subsets: ["latin"] });
 
 const CANVAS_BG = "#F4F0EF";
 

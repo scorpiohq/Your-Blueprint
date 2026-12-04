@@ -3,9 +3,9 @@
  * Source of truth: app/gouti/report-preview/page.tsx (live template — do not edit).
  * Do not alter this report unless asked. Used by /gouti/landing hero.
  */
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import {
   previewReportData,
   type ReportData,
@@ -60,11 +60,6 @@ export const landingReportData: ReportData = {
   gameplanCopyLine2: "",
   gameplanCopyLine3: "",
 };
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-report-inter",
-});
 
 function ReportHeading({ children }: { children: ReactNode }) {
   return (

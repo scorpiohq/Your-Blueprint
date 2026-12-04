@@ -6,10 +6,10 @@
 
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
-import { Inter } from "next/font/google";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { inter } from "@/app/fonts";
 import ReportBuildIn from "@/components/gouti/ReportBuildIn";
 import {
   previewReportData,
@@ -18,8 +18,6 @@ import {
 import { useUnlockReady } from "@/lib/unlock-ready";
 
 export type { ReportData };
-
-const inter = Inter({ subsets: ["latin"] });
 
 function ReportHeading({ children }: { children: ReactNode }) {
   return (
