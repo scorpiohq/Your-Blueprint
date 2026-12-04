@@ -27,7 +27,7 @@ export default function Landing2BlogChrome({
   showNudgeHeart = false,
   showNudge = true,
   sideDecor = true,
-  sideDecorPair = "left-right",
+  sideDecorPair = "mirrored-right",
   sideDecorMobileLeftMirror = false,
   showDecor = true,
   cta,
@@ -122,7 +122,7 @@ export default function Landing2BlogChrome({
             showNudge={showNudge}
             showNudgeHeart={showNudgeHeart}
             nudgeArrow={nudgeArrow}
-            sectionId={sectionId}
+            sectionId={sectionId ?? "blog"}
             cta={cta ?? <NewsletterOptIn source="landing2_blog" />}
           />
         ) : null}

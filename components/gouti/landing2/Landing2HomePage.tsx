@@ -52,6 +52,7 @@ export default async function Landing2HomePage({
           <LandingIntro
             ctaHref={pricingCta}
             sideDecor
+            sideDecorPair="mirrored-right"
             title="Meet Your Blueprint"
             nudgeCopy="About 5 minutes, then it’s yours ♥"
             showNudgeHeart={false}
@@ -121,6 +122,8 @@ export default async function Landing2HomePage({
         >
           <LandingIntro
             sideDecor
+            sideDecorPair="mirrored-right"
+            sectionId="newsletter-join"
             badge="Join our Newsletter"
             title="The Blueprint"
             lead="Join 5,000+ people learning how to start on social media, Twice a week, I share honest tips, guides, and Blueprint updates."

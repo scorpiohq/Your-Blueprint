@@ -138,6 +138,7 @@ export default function Landing2NewsletterJoinModal({
         <div className="l2-intro-band l2-intro-band--newsletter l2-blog-join__band">
           <LandingIntro
             sideDecor
+            sideDecorPair="mirrored-right"
             badge="Join our Newsletter"
             title="The Blueprint"
             lead="Join 5,000+ people learning how to start on social media, Twice a week, I share honest tips, guides, and Blueprint updates."

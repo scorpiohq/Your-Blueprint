@@ -318,8 +318,8 @@ export default function ReportPages3Chrome({
       title="Thank You!"
       lead={blogIntro ? BLUEPRINT_LEAD : ""}
       showNudge={false}
-      sideDecorPair={blogIntro ? "left-right" : "mirrored-right"}
-      sideDecorMobileLeftMirror={Boolean(blogIntro)}
+      sideDecorPair="mirrored-right"
+      sideDecorMobileLeftMirror={false}
       sectionId={blogIntro ? "blueprint" : "report-ready"}
       {...(blogIntro
         ? {
