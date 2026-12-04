@@ -5,7 +5,10 @@ import {
   captureReportPdfBlob,
   shareOrOpenPdf,
 } from "@/lib/client-capture-report-pdf";
-import { fetchServerReportPdf } from "@/lib/client-download-report";
+import {
+  fetchPreviewReportPdf,
+  fetchServerReportPdf,
+} from "@/lib/client-download-report";
 import { isIosDevice } from "@/lib/report-print-device";
 
 function getSubmissionIdFromLocation() {
@@ -23,20 +26,19 @@ export default function ReportPdfSave() {
   useEffect(() => {
     setIos(isIosDevice());
 
-    const submissionId = getSubmissionIdFromLocation();
-    if (!submissionId || isIosDevice()) {
+    if (isIosDevice()) {
       setNeedsFallback(true);
       return;
     }
 
+    const submissionId = getSubmissionIdFromLocation();
     let cancelled = false;
 
     (async () => {
       setPhase("server");
-      const ok = await fetchServerReportPdf(
-        submissionId,
-        "your-blueprint.pdf",
-      );
+      const ok = submissionId
+        ? await fetchServerReportPdf(submissionId, "your-blueprint.pdf")
+        : await fetchPreviewReportPdf("your-blueprint.pdf");
       if (cancelled) return;
       if (ok) {
         setPhase("idle");
@@ -56,6 +58,17 @@ export default function ReportPdfSave() {
 
     setPhase("saving");
     try {
+      if (!ios) {
+        const submissionId = getSubmissionIdFromLocation();
+        const ok = submissionId
+          ? await fetchServerReportPdf(submissionId, "your-blueprint.pdf")
+          : await fetchPreviewReportPdf("your-blueprint.pdf");
+        if (ok) {
+          setPhase("idle");
+          return;
+        }
+      }
+
       const { blob, fileName } = await captureReportPdfBlob();
       await shareOrOpenPdf(blob, fileName);
       setPhase("idle");
@@ -74,7 +87,7 @@ export default function ReportPdfSave() {
         <button type="button" disabled>
           Preparing PDF…
         </button>
-        <p>Generating a sharp copy from the server.</p>
+        <p>Generating your Blueprint PDF…</p>
       </div>
     );
   }
@@ -95,7 +108,7 @@ export default function ReportPdfSave() {
       <p>
         {ios
           ? "Tap Save PDF, then Save to Files."
-          : "Server PDF unavailable — click Save PDF for a backup copy."}
+          : "Click Save PDF to download a copy."}
       </p>
     </div>
   );

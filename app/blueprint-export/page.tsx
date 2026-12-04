@@ -7,8 +7,10 @@ import {
   mapSubmissionToReportData,
   type StoredReportJson,
 } from "@/lib/report-mapper";
-import { previewReportData } from "@/lib/report-preview-data";
-import { toTwoPageReportData } from "@/lib/report-two-page";
+import {
+  previewTwoPageData,
+  toTwoPageReportData,
+} from "@/lib/report-two-page";
 import { getSubmissionForReportPage } from "@/lib/submissions";
 
 export const dynamic = "force-dynamic";
@@ -63,7 +65,7 @@ export default async function BlueprintExportPage({
     return (
       <ExportFrame shouldPrint={shouldPrint} captureOnly={captureOnly}>
         <ReportPages3Template
-          data={toTwoPageReportData(previewReportData)}
+          data={previewTwoPageData}
           exportMode
           singlePage
         />

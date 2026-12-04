@@ -34,14 +34,32 @@ function fileNameFromContentDisposition(
 
 const PDF_API_TIMEOUT_MS = 120_000;
 
-async function requestServerPdf(submissionId: string) {
-  return fetch(
-    `/api/download-report-pdf?submission_id=${encodeURIComponent(submissionId)}`,
-    {
-      credentials: "include",
-      signal: AbortSignal.timeout(PDF_API_TIMEOUT_MS),
-    },
+async function requestPdf(query: string) {
+  return fetch(`/api/download-report-pdf?${query}`, {
+    credentials: "include",
+    signal: AbortSignal.timeout(PDF_API_TIMEOUT_MS),
+  });
+}
+
+async function downloadPdfResponse(
+  res: Response,
+  fallbackFileName: string,
+): Promise<"ok" | "retry" | "fail"> {
+  if (!res.ok) {
+    if (res.status >= 500) return "retry";
+    return "fail";
+  }
+
+  const type = res.headers.get("Content-Type") ?? "";
+  if (!type.includes("pdf")) return "fail";
+
+  const blob = await res.blob();
+  const fileName = fileNameFromContentDisposition(
+    res.headers.get("Content-Disposition"),
+    fallbackFileName,
   );
+  await shareOrOpenPdf(blob, fileName);
+  return "ok";
 }
 
 /** Server-rendered Puppeteer PDF when Chrome/API is available. */
@@ -53,7 +71,9 @@ export async function fetchServerReportPdf(
 
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      const res = await requestServerPdf(submissionId);
+      const res = await requestPdf(
+        `submission_id=${encodeURIComponent(submissionId)}`,
+      );
 
       if (!res.ok) {
         const payload = (await res.json().catch(() => null)) as
@@ -67,19 +87,10 @@ export async function fetchServerReportPdf(
         return false;
       }
 
-      const type = res.headers.get("Content-Type") ?? "";
-      if (!type.includes("pdf")) {
-        lastError = "Server did not return a PDF";
-        return false;
-      }
-
-      const blob = await res.blob();
-      const fileName = fileNameFromContentDisposition(
-        res.headers.get("Content-Disposition"),
-        fallbackFileName,
-      );
-      await shareOrOpenPdf(blob, fileName);
-      return true;
+      const result = await downloadPdfResponse(res, fallbackFileName);
+      if (result === "ok") return true;
+      lastError = "Server did not return a PDF";
+      return false;
     } catch (error) {
       lastError =
         error instanceof Error ? error.message : "PDF request failed";
@@ -95,6 +106,29 @@ export async function fetchServerReportPdf(
   }
 
   return false;
+}
+
+/** Sample / design preview PDF (no real submission). */
+export async function fetchPreviewReportPdf(
+  fallbackFileName: string,
+): Promise<boolean> {
+  try {
+    const res = await requestPdf(
+      `preview=1&name=${encodeURIComponent(
+        sanitizeSlug(fallbackFileName.replace(/\.pdf$/i, "")),
+      )}`,
+    );
+    const result = await downloadPdfResponse(res, fallbackFileName);
+    return result === "ok";
+  } catch (error) {
+    if (process.env.NODE_ENV === "development") {
+      console.error(
+        "[blueprint-pdf]",
+        error instanceof Error ? error.message : "Preview PDF failed",
+      );
+    }
+    return false;
+  }
 }
 
 /**
@@ -120,9 +154,12 @@ export async function downloadReportPdf({
   if (submissionId) {
     const served = await fetchServerReportPdf(submissionId, fallbackName);
     if (served) return;
+  } else {
+    const served = await fetchPreviewReportPdf(fallbackName);
+    if (served) return;
   }
 
-  // Fallback when server Chromium fails (or no submissionId): print/export page.
+  // Fallback when server Chromium fails: print/export page with client Save PDF.
   const printWindow = window.open(url, "blueprint-print");
 
   if (!printWindow) {
