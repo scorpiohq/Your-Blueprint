@@ -40,7 +40,7 @@ export default async function Landing2HomePage({
         ctaSoft
       />
 
-      <div className="gouti-landing bg-[#fefefe]">
+      <main id="main" className="gouti-landing bg-[#fefefe]">
         <Landing2Hero2
           socialProof={heroSocialProof}
           primaryCta={
@@ -133,7 +133,7 @@ export default async function Landing2HomePage({
           />
           <Landing2NewsletterTopics />
         </div>
-      </div>
+      </main>
 
       <Landing2SlimFooter basePath={basePath} />
     </div>

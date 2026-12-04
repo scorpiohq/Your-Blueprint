@@ -1,14 +1,12 @@
-/** Adobe Fonts kit — https://use.typekit.net/vmi1drl.css */
-export const TYPEKIT_KIT_HREF = "https://use.typekit.net/vmi1drl.css" as const;
-
 /**
- * Ivy Presto Display (full family loaded by the kit).
- * Weights: 100, 300, 400, 600, 700 (+ italics). Adobe class: `tk-ivypresto-display`.
+ * Display serif is self-hosted Instrument Serif (`--font-garamond` / `--font-display-serif`).
+ * Adobe Typekit (Ivy Presto) was removed so the homepage does not depend on
+ * use.typekit.net (content blockers + slow LCP).
  */
-export const IVY_PRESTO_DISPLAY_FAMILY =
-  '"ivypresto-display", "Ivy Presto Display", Georgia, serif' as const;
 
-/** Prefer {@link DISPLAY_SERIF_FAMILY} so Instrument remains fallback if the kit expires. */
+export const IVY_PRESTO_DISPLAY_FAMILY =
+  'var(--font-display-serif), Georgia, serif' as const;
+
 export const ivyPrestoDisplayStyle = {
   fontFamily: "var(--font-display-serif)",
 } as const;

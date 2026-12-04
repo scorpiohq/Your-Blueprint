@@ -14,7 +14,7 @@ export default function UmamiAnalytics() {
       defer
       src="https://cloud.umami.is/script.js"
       data-website-id={UMAMI_WEBSITE_ID}
-      strategy="afterInteractive"
+      strategy="lazyOnload"
     />
   );
 }

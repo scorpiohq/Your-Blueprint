@@ -159,7 +159,12 @@ export default function GoutiV2Header({
     <header className="gouti-v2-nav" aria-label="Site">
       <div className="gouti-v2-nav__shell">
         {brandLinked ? (
-          <Link href={basePath} className="gouti-v2-nav__brand">
+          <Link
+            href={basePath}
+            className="gouti-v2-nav__brand"
+            aria-label="Your Blueprint home"
+          >
+            <span className="sr-only">Your Blueprint</span>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className="gouti-v2-nav__logo gouti-v2-nav__logo--mark"
@@ -172,7 +177,7 @@ export default function GoutiV2Header({
             <img
               className="gouti-v2-nav__logo gouti-v2-nav__logo--full"
               src="/logo.svg"
-              alt="Your Blueprint"
+              alt=""
               width={160}
               height={33}
             />

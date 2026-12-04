@@ -14,7 +14,6 @@ import UmamiAnalytics from "@/components/UmamiAnalytics";
 import HashScroll from "@/components/HashScroll";
 import SiteJsonLd from "@/components/SiteJsonLd";
 import UtmCapture from "@/components/UtmCapture";
-import { TYPEKIT_KIT_HREF } from "@/lib/adobe-typekit";
 import "./globals.css";
 
 const dmSans = localFont({
@@ -194,9 +193,6 @@ export default function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} ${interBlack.variable} ${bebasNeue.variable} ${roboto.variable} ${dmSans.variable} ${displaySerif.variable} ${bethanyElingston.variable} ${azoSansUber.variable} ${moonGet.variable} ${cocogooseProBold.variable} ${authorBold.variable} ${bricolageGrotesque.variable} ${playpenSansDeva.variable} ${goldyBurst.variable} ${appleGaramond.variable} h-full antialiased`}
     >
-      <head>
-        <link rel="stylesheet" href={TYPEKIT_KIT_HREF} />
-      </head>
       <body className="min-h-full flex flex-col">
         <SiteJsonLd />
         <GoogleAnalytics />

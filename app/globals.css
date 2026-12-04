@@ -3,12 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
-  /* Adobe Fonts kit vmi1drl — Ivy Presto Display */
-  --font-ivy-presto: "ivypresto-display", "Ivy Presto Display", Georgia, serif;
-  /* Loaded via next/font on <html> as --font-garamond */
+  /* Local next/font on <html> as --font-garamond — no Typekit CDN (avoids blockers + LCP wait). */
   --font-instrument-serif: var(--font-garamond), "Instrument Serif", Georgia, serif;
-  /** Primary display serif sitewide; falls back to Instrument if Typekit stops loading. */
-  --font-display-serif: var(--font-ivy-presto), var(--font-instrument-serif);
+  /** Primary display serif sitewide (self-hosted Instrument Serif). */
+  --font-display-serif: var(--font-instrument-serif);
 }
 
 @theme inline {
