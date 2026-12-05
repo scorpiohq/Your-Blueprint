@@ -166,10 +166,10 @@ export const metadata: Metadata = {
       "Not sure where to start on social media? Answer 18 questions and get a personalized creator blueprint that tells you what to create and how to start.",
     images: [
       {
-        url: "https://your-blueprint.com/og-image.png?v=2",
+        url: "https://your-blueprint.com/og-image.png?v=3",
         width: 1230,
         height: 630,
-        alt: "Your Blueprint",
+        alt: "Your Blueprint — Know where to start on social media",
         type: "image/png",
       },
     ],
@@ -179,7 +179,7 @@ export const metadata: Metadata = {
     title: "Your Blueprint",
     description:
       "Not sure where to start on social media? Answer 18 questions and get a personalized creator blueprint that tells you what to create and how to start.",
-    images: ["https://your-blueprint.com/og-image.png?v=2"],
+    images: ["https://your-blueprint.com/og-image.png?v=3"],
   },
 };
 
